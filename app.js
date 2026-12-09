@@ -1,0 +1,327 @@
+const menu = document.querySelector('.menu-toggle');
+const nav = document.querySelector('.nav');
+const header = document.querySelector('#site-header');
+const mobileNavigation = window.matchMedia('(max-width: 760px)');
+let lastFocusedBeforeMenu = null;
+
+function setMenuOpen(isOpen, restoreFocus = false) {
+  if (!menu || !nav) return;
+  if (isOpen && !nav.classList.contains('open')) {
+    lastFocusedBeforeMenu = document.activeElement;
+  }
+  nav.classList.toggle('open', isOpen);
+  nav.setAttribute('aria-hidden', String(!isOpen && mobileNavigation.matches));
+  menu.setAttribute('aria-expanded', String(isOpen));
+  menu.setAttribute('aria-label', isOpen ? 'Chiudi menu' : 'Apri menu');
+  if (isOpen) nav.querySelector('a')?.focus({ preventScroll: true });
+  else if (restoreFocus) (lastFocusedBeforeMenu || menu).focus({ preventScroll: true });
+}
+
+menu?.addEventListener('click', () => setMenuOpen(menu.getAttribute('aria-expanded') !== 'true'));
+nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenuOpen(false)));
+document.addEventListener('click', (event) => {
+  if (!nav?.classList.contains('open') || nav.contains(event.target) || menu?.contains(event.target)) return;
+  setMenuOpen(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && nav?.classList.contains('open')) setMenuOpen(false, true);
+});
+
+// Focus trap inside the open mobile menu
+nav?.addEventListener('keydown', (event) => {
+  if (!nav.classList.contains('open') || event.key !== 'Tab') return;
+  const focusable = [...nav.querySelectorAll('a[href], button, input')];
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+const onBreakpointChange = (event) => {
+  if (!event.matches) setMenuOpen(false);
+  else nav?.setAttribute('aria-hidden', String(menu?.getAttribute('aria-expanded') !== 'true'));
+};
+if (mobileNavigation.addEventListener) mobileNavigation.addEventListener('change', onBreakpointChange);
+else mobileNavigation.addListener?.(onBreakpointChange);
+nav?.setAttribute('aria-hidden', String(mobileNavigation.matches));
+
+const progressBar = document.querySelector('.scroll-progress span');
+const updateScrollProgress = () => {
+  if (!progressBar) return;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
+  header?.classList.toggle('is-scrolled', window.scrollY > 12);
+};
+window.addEventListener('scroll', updateScrollProgress, { passive: true });
+window.addEventListener('resize', updateScrollProgress);
+updateScrollProgress();
+
+const revealItems = document.querySelectorAll('.reveal');
+const motionTargets = document.querySelectorAll('.hero-art, .service-grid, .why-visual');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (!reduceMotion && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion-ready');
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.08 });
+  revealItems.forEach((item) => revealObserver.observe(item));
+
+  const motionObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.target.classList.toggle('motion-in-view', entry.isIntersecting));
+  }, { rootMargin: '80px', threshold: 0.01 });
+  motionTargets.forEach((item) => motionObserver.observe(item));
+} else {
+  revealItems.forEach((item) => item.classList.add('is-visible'));
+  motionTargets.forEach((item) => item.classList.add('motion-in-view'));
+}
+
+const heroArt = document.querySelector('.hero-art');
+const heroPhone = document.querySelector('.phone');
+if (heroArt && heroPhone && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let pointerFrame = 0;
+  heroArt.addEventListener('pointermove', (event) => {
+    cancelAnimationFrame(pointerFrame);
+    pointerFrame = requestAnimationFrame(() => {
+      const bounds = heroArt.getBoundingClientRect();
+      const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 5;
+      const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * -5;
+      heroPhone.style.setProperty('--pointer-x', `${x.toFixed(2)}deg`);
+      heroPhone.style.setProperty('--pointer-y', `${y.toFixed(2)}deg`);
+    });
+  });
+  heroArt.addEventListener('pointerleave', () => {
+    heroPhone.style.setProperty('--pointer-x', '0deg');
+    heroPhone.style.setProperty('--pointer-y', '0deg');
+  });
+}
+
+const serviceGrid = document.querySelector('.service-grid');
+if (serviceGrid && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  serviceGrid.querySelectorAll('.service-card').forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      const bounds = card.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      card.style.setProperty('--card-tilt-x', `${(x * 1.4).toFixed(2)}deg`);
+      card.style.setProperty('--card-tilt-y', `${(y * -1.2).toFixed(2)}deg`);
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.removeProperty('--card-tilt-x');
+      card.style.removeProperty('--card-tilt-y');
+    });
+  });
+}
+
+/* ---------- Repair status tracking ---------- */
+const trackingForm = document.querySelector('#repair-tracking-form');
+const trackingInput = document.querySelector('#repair-number');
+const trackingResult = document.querySelector('#tracking-result');
+const trackingApi = 'https://gnnjsfaxppqewvndvzkh.supabase.co/rest/v1/rpc/lookup_repair_status';
+const trackingKey = 'sb_publishable_QJOQrUpUERsmxrdQ72y7_Q_hq-5SGzc';
+const REQUEST_TIMEOUT_MS = 10000;
+const REFRESH_INTERVAL_MS = 30000;
+let trackingTimer;
+let trackingAbort;
+let lastNumber = '';
+
+// Status dictionary: backend (internal repair software) may return Chinese or English
+// keys; the customer-facing label is always translated to Italian.
+const publicStatus = (value) => ({
+  '已收机': 'Dispositivo ricevuto', '检测中': 'In diagnosi', '待客户确认': 'In attesa di conferma',
+  '等待配件': 'In attesa di ricambio', '维修中': 'In riparazione', '待取机': 'Pronto per il ritiro', '已完成': 'Completato',
+  received: 'Dispositivo ricevuto', diagnosing: 'In diagnosi', 'waiting confirmation': 'In attesa di conferma',
+  'waiting parts': 'In attesa di ricambio', 'in repair': 'In riparazione', repairing: 'In riparazione',
+  'ready for pickup': 'Pronto per il ritiro', completed: 'Completato'
+}[value] || value || 'Stato in aggiornamento');
+
+function showTracking(html, kind = '') {
+  trackingResult.hidden = false;
+  trackingResult.className = `tracking-result ${kind}`;
+  trackingResult.innerHTML = html;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+}
+
+function formatTrackingDate(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+async function lookupRepair(number) {
+  trackingAbort?.abort();
+  trackingAbort = new AbortController();
+  const timeout = setTimeout(() => trackingAbort?.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(trackingApi, {
+      method: 'POST',
+      headers: { apikey: trackingKey, Authorization: `Bearer ${trackingKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_record_no: number }),
+      cache: 'no-store',
+      signal: trackingAbort.signal
+    });
+    if (!response.ok) throw new Error('Servizio momentaneamente non disponibile. Riprova tra poco.');
+    const rows = await response.json();
+    if (!rows.length) throw new Error('Numero di riparazione non trovato. Controlla la ricevuta e riprova.');
+    return rows[0];
+  } catch (error) {
+    if (error.name === 'AbortError') throw new Error('La richiesta ha impiegato troppo tempo. Controlla la connessione e riprova.');
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function resetTimer() {
+  clearInterval(trackingTimer);
+  trackingTimer = null;
+}
+
+async function refreshTracking(number) {
+  try {
+    const repair = await lookupRepair(number);
+    const safeRecordNo = escapeHtml(repair.record_no);
+    const safeStatus = escapeHtml(publicStatus(repair.status));
+    showTracking(`<div class="tracking-result-head"><div class="tracking-record"><small>Riparazione</small><strong>${safeRecordNo}</strong></div><div class="tracking-status">${safeStatus}</div></div><div class="tracking-meta"><div><span>Ricevuto</span><strong>${escapeHtml(formatTrackingDate(repair.received_date))}</strong></div><div><span>Ultimo aggiornamento</span><strong>${escapeHtml(formatTrackingDate(repair.updated_at))}</strong></div></div>`);
+    return true;
+  } catch (error) {
+    resetTimer();
+    showTracking(`<div class="tracking-error"><strong>${escapeHtml(error.message)}</strong><button type="button" class="tracking-retry">Riprova</button></div>`, 'error');
+    return false;
+  }
+}
+
+function setSubmitting(isSubmitting, label) {
+  const submitButton = trackingForm?.querySelector('button[type="submit"]');
+  const submitLabel = submitButton?.querySelector('.tracking-submit-label');
+  const submitIcon = submitButton?.querySelector('.tracking-submit-icon use');
+  trackingForm?.setAttribute('aria-busy', String(isSubmitting));
+  if (submitButton) submitButton.disabled = isSubmitting;
+  if (submitLabel) submitLabel.textContent = label;
+  if (submitIcon) submitIcon.setAttribute('href', isSubmitting ? '#icon-refresh' : '#icon-arrow-up-right');
+  submitButton?.classList.toggle('is-loading', isSubmitting);
+}
+
+async function runLookup(number) {
+  lastNumber = number;
+  setSubmitting(true, 'Cerco…');
+  showTracking('Controllo lo stato della riparazione…', 'loading');
+  const found = await refreshTracking(number);
+  setSubmitting(false, 'Cerca');
+  if (found) trackingTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') refreshTracking(lastNumber);
+  }, REFRESH_INTERVAL_MS);
+}
+
+trackingForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const number = trackingInput.value.trim().replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40);
+  if (!number) {
+    showTracking('<strong>Inserisci il numero di riparazione dalla ricevuta.</strong>', 'error');
+    trackingInput.focus();
+    return;
+  }
+  resetTimer();
+  runLookup(number);
+});
+
+// Retry button inside error state
+trackingResult?.addEventListener('click', (event) => {
+  const retry = event.target.closest('.tracking-retry');
+  if (!retry || !lastNumber) return;
+  runLookup(lastNumber);
+});
+
+// Pause polling when the tab is hidden, resume when visible again
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && lastNumber && !trackingTimer) {
+    trackingTimer = setInterval(() => refreshTracking(lastNumber), REFRESH_INTERVAL_MS);
+  }
+});
+
+/* ---------- Lead message form ---------- */
+const leadForm = document.getElementById('lead-form');
+const leadResult = document.getElementById('lead-form-result');
+const LEAD_API = 'https://gnnjsfaxppqewvndvzkh.supabase.co/rest/v1/rpc/submit_contact_message';
+const LEAD_PHONE = '393272734276';
+const LEAD_TIMEOUT_MS = 10000;
+
+const DEVICE_LABELS = {
+  smartphone: 'Smartphone', tablet: 'Tablet', computer: 'Computer / PC', altro: 'Altro'
+};
+
+function showLeadResult(html, kind) {
+  if (!leadResult) return;
+  leadResult.hidden = false;
+  leadResult.className = `lead-form-result ${kind}`;
+  leadResult.innerHTML = html;
+}
+
+function leadWhatsAppUrl(name, contact, device, message) {
+  const lines = [
+    `Ciao, sono ${name}.`,
+    `Dispositivo: ${DEVICE_LABELS[device] || device}`,
+    `Recapito: ${contact}`,
+    `Descrizione: ${message}`
+  ];
+  return `https://wa.me/${LEAD_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+leadForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const name = leadForm.querySelector('#lead-name').value.trim();
+  const contact = leadForm.querySelector('#lead-contact').value.trim();
+  const device = leadForm.querySelector('#lead-device').value;
+  const message = leadForm.querySelector('#lead-message').value.trim();
+
+  if (!name || !contact || !message) {
+    showLeadResult('<strong>Compila nome, recapito e descrizione del problema.</strong>', 'error');
+    return;
+  }
+
+  const submitBtn = leadForm.querySelector('button[type="submit"]');
+  const submitLabel = submitBtn?.querySelector('.lead-submit-label');
+  submitBtn?.setAttribute('disabled', '');
+  if (submitLabel) submitLabel.textContent = 'Invio in corso…';
+
+  const payload = { name, contact, device, message, received_at: new Date().toISOString() };
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), LEAD_TIMEOUT_MS);
+    const response = await fetch(LEAD_API, {
+      method: 'POST',
+      headers: { apikey: trackingKey, Authorization: `Bearer ${trackingKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_name: name, p_contact: contact, p_device: device, p_message: message }),
+      cache: 'no-store',
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    if (!response.ok) throw new Error('Submit rejected');
+
+    leadForm.reset();
+    showLeadResult('<strong>Grazie, messaggio inviato!</strong> Ti ricontattiamo il prima possibile. Preferisci chiamare? 327 273 4276.', 'success');
+  } catch (error) {
+    // Fallback: se il backend non risponde, apri WhatsApp con il messaggio già scritto.
+    window.open(leadWhatsAppUrl(name, contact, device, message), '_blank', 'noopener');
+    showLeadResult('<strong>Invio al sistema non riuscito.</strong> Abbiamo aperto WhatsApp con il messaggio precompilato: invialo per contattarci.', 'error');
+  } finally {
+    submitBtn?.removeAttribute('disabled');
+    if (submitLabel) submitLabel.textContent = 'Invia messaggio';
+  }
+  // eslint-disable-next-line no-console
+  console.log('Lead payload:', payload);
+});
