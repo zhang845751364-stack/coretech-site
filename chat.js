@@ -40,8 +40,8 @@
   /* ---------- modello linguistico per le frasi che le regole non coprono ----------
      Resta spento finché endpoint non è configurato: in quel caso il bot usa solo le regole. */
   const LLM = {
-    enabled: false,
-    endpoint: '', // es. https://gnnjsfaxppqewvndvzkh.supabase.co/functions/v1/chat-llm
+    enabled: true,
+    endpoint: 'https://gnnjsfaxppqewvndvzkh.supabase.co/functions/v1/chat-llm',
     publicKey: 'sb_publishable_QJOQrUpUERsmxrdQ72y7_Q_hq-5SGzc',
     maxHistory: 8,
     timeout: 15000
