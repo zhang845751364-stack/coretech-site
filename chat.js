@@ -774,10 +774,10 @@ ${openState().open ? 'In questo momento siamo **aperti**: puoi passare.' : 'In q
   async function startLead(reason) {
     state.flow = { step: 'lead_name', data: { device: reason || 'altro' } };
     saveState();
-    await botSay('Volentieri. Ti richiamiamo noi appena possibile: come ti chiami?', {
-      chips: [{ label: 'Preferisco scrivere io', value: 'whatsapp' }],
-      intent: 'lead'
-    });
+    await botSay(
+      `Volentieri. Ti richiamiamo noi appena possibile: come ti chiami?\n\nSe preferisci scrivere tu, siamo su WhatsApp: [${SHOP.phoneLabel}](${SHOP.whatsapp}).`,
+      { chips: [], intent: 'lead' }
+    );
   }
 
   function validPhone(value) {
@@ -785,16 +785,22 @@ ${openState().open ? 'In questo momento siamo **aperti**: puoi passare.' : 'In q
     return digits.replace(/\D/g, '').length >= 6 || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value);
   }
 
+  const NOT_A_NAME = /^(whats ?app|telegram|instagram|facebook|e-?mail|mail|telefono|numero|cellulare|sms|chat|ok|okay|va bene|si|sì|no|non lo so|boh)$/i;
+
   async function handleLeadStep(step, text) {
     if (step === 'lead_name') {
-      if (text.length < 2) {
-        await botSay('Mi serve un nome per lasciare la richiesta: come ti chiami?', { intent: 'lead' });
+      const clean = String(text).replace(/\s+/g, ' ').trim();
+      const onlyDigits = /^[\d\s+().\/-]+$/.test(clean);
+      if (clean.length < 2 || onlyDigits || NOT_A_NAME.test(clean)) {
+        await botSay('Scusa, non ho capito come ti chiami. Scrivimi solo il tuo nome, poi il recapito.', { intent: 'lead' });
         return;
       }
-      state.lead.name = text.slice(0, 120);
+      const first = clean.split(' ')[0];
+      const pretty = first.charAt(0).toUpperCase() + first.slice(1);
+      state.lead.name = clean.slice(0, 120);
       state.flow = { step: 'lead_contact', data: state.flow.data };
       saveState();
-      await botSay(`Piacere ${text.split(' ')[0]}! Lasciami un **numero di telefono** o un’email su cui richiamarti.`, {
+      await botSay(`Piacere ${pretty}! Lasciami un **numero di telefono** o un’email su cui richiamarti.`, {
         intent: 'lead'
       });
       return;
@@ -953,18 +959,26 @@ ${openState().open ? 'In questo momento siamo **aperti**: puoi passare.' : 'In q
     if (state.live === 'umano') return;
 
     if (state.flow.step) {
+      const step = state.flow.step;
       if (/^(annulla|stop|menu|esci)$/i.test(text)) {
         state.flow = { step: null, data: {} };
         saveState();
         await botSay('Va bene, annullato. Come posso aiutarti?', { chips: CHIPS_MAIN, intent: 'cancel' });
         return;
       }
-      if (state.flow.step === 'repair_no') {
-        await handleRepairNumber(text);
-        return;
-      }
-      if (state.flow.step.startsWith('lead_')) {
-        await handleLeadStep(state.flow.step, text);
+      if (step === 'repair_no') {
+        const compact = text.replace(/\s/g, '');
+        // Tratto il messaggio come numero di pratica solo se ci somiglia davvero.
+        // Altrimenti esco dal flusso e rispondo alla domanda vera del cliente.
+        const looksLikeNumber = /^[a-z]{0,3}-?\d{3,10}$/i.test(compact);
+        if (looksLikeNumber) {
+          await handleRepairNumber(text);
+          return;
+        }
+        state.flow = { step: null, data: {} };
+        saveState();
+      } else if (step.startsWith('lead_')) {
+        await handleLeadStep(step, text);
         return;
       }
     }
