@@ -37,6 +37,16 @@
     email: null
   };
 
+  /* ---------- modello linguistico per le frasi che le regole non coprono ----------
+     Resta spento finché endpoint non è configurato: in quel caso il bot usa solo le regole. */
+  const LLM = {
+    enabled: false,
+    endpoint: '', // es. https://gnnjsfaxppqewvndvzkh.supabase.co/functions/v1/chat-llm
+    publicKey: 'sb_publishable_QJOQrUpUERsmxrdQ72y7_Q_hq-5SGzc',
+    maxHistory: 8,
+    timeout: 15000
+  };
+
   /* ---------- elementi ---------- */
   const widget = document.querySelector('[data-chat-widget]');
   if (!widget) return;
@@ -974,6 +984,33 @@ ${openState().open ? 'In questo momento siamo **aperti**: puoi passare.' : 'In q
     });
   }
 
+  /* ---------- ponte verso il modello ---------- */
+  async function askLLM() {
+    const history = state.messages
+      .slice(-LLM.maxHistory)
+      .filter((m) => m && m.content)
+      .map((m) => ({ role: m.role === 'bot' ? 'assistant' : 'user', content: String(m.content).slice(0, 800) }));
+    if (!history.length) return null;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), LLM.timeout);
+    try {
+      const res = await fetch(LLM.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: LLM.publicKey, Authorization: 'Bearer ' + LLM.publicKey },
+        body: JSON.stringify({ messages: history }),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const reply = String((data && (data.reply || data.text)) || '').trim();
+      return reply ? reply.slice(0, 1200) : null;
+    } catch (error) {
+      clearTimeout(timer);
+      return null;
+    }
+  }
+
   /* ---------- gestione input ---------- */
   async function handleUserInput(raw) {
     const text = String(raw || '').trim().slice(0, 800);
@@ -1035,6 +1072,22 @@ ${openState().open ? 'In questo momento siamo **aperti**: puoi passare.' : 'In q
       state.misses = 0;
       await intent.reply();
       return;
+    }
+
+    // Nessuna regola ha riconosciuto la frase: se il modello è attivo, chiedo a lui.
+    if (LLM.enabled && LLM.endpoint) {
+      const answer = await askLLM();
+      if (answer) {
+        state.misses = 0;
+        await botSay(answer, {
+          chips: [
+            { label: 'Ricontattatemi', value: 'vorrei essere ricontattato' },
+            { label: 'Orari', value: 'orari' }
+          ],
+          intent: 'llm'
+        });
+        return;
+      }
     }
 
     state.misses += 1;
