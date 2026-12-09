@@ -786,18 +786,47 @@ ${openState().open ? 'In questo momento siamo **aperti**: puoi passare.' : 'In q
   }
 
   const NOT_A_NAME = /^(whats ?app|telegram|instagram|facebook|e-?mail|mail|telefono|numero|cellulare|sms|chat|ok|okay|va bene|si|sì|no|non lo so|boh)$/i;
+  const NAME_QUESTION = /(come ti chiami|chi sei|sei un bot|sei una persona|sei un robot|cosa sei|parlo con|siete aperti|che ore)/i;
+  const QUESTION_WORD = /(^|\s)(come|chi|cosa|che|quando|dove|perché|perche|quanto|quale|quali|posso|vorrei|serve|avete|fate|prezzo|costo|orari)(\s|$)/i;
+
+  // "mi chiamo Marco", "sono Marco Rossi", "nome: Marco" -> "Marco"
+  function extractName(raw) {
+    let s = String(raw || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^[\s"'«»]+/, '').replace(/[\s"'«».!?]+$/, '');
+    const m = s.match(/(?:mi chiamo|il mio nome (?:è|e)|nome(?:\s*(?:è|e))?\s*:?|sono)\s+(.{2,60})$/i);
+    if (m) s = m[1].replace(/[\s"'«».!?]+$/, '').trim();
+    return s;
+  }
+
+  function looksLikeName(s) {
+    if (!s || s.length < 2 || s.length > 40) return false;
+    if (/\d/.test(s)) return false;
+    if (/\?/.test(s)) return false;
+    if (QUESTION_WORD.test(s)) return false;
+    if (!/^[A-Za-zÀ-ÖØ-öø-ÿ'’\-. ]+$/.test(s)) return false;
+    return s.split(' ').filter(Boolean).length <= 4;
+  }
 
   async function handleLeadStep(step, text) {
     if (step === 'lead_name') {
-      const clean = String(text).replace(/\s+/g, ' ').trim();
-      const onlyDigits = /^[\d\s+().\/-]+$/.test(clean);
-      if (clean.length < 2 || onlyDigits || NOT_A_NAME.test(clean)) {
-        await botSay('Scusa, non ho capito come ti chiami. Scrivimi solo il tuo nome, poi il recapito.', { intent: 'lead' });
+      if (NAME_QUESTION.test(String(text))) {
+        await botSay(
+          'Sono l’assistente automatico di CORE TECH 🙂 Posso farti ricontattare dal negozio: come ti chiami?',
+          { intent: 'lead' }
+        );
         return;
       }
-      const first = clean.split(' ')[0];
+      const name = extractName(text);
+      if (!looksLikeName(name) || NOT_A_NAME.test(name)) {
+        await botSay(
+          'Scusa, qui mi serve solo il tuo nome (per esempio Marco, o Marco Rossi). Come ti chiami?',
+          { intent: 'lead' }
+        );
+        return;
+      }
+      const first = name.split(' ')[0];
       const pretty = first.charAt(0).toUpperCase() + first.slice(1);
-      state.lead.name = clean.slice(0, 120);
+      state.lead.name = name.slice(0, 120);
       state.flow = { step: 'lead_contact', data: state.flow.data };
       saveState();
       await botSay(`Piacere ${pretty}! Lasciami un **numero di telefono** o un’email su cui richiamarti.`, {
