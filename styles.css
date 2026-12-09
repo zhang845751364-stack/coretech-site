@@ -1433,3 +1433,76 @@ img, svg { max-width: 100%; }
 @media (max-width: 560px) {
   .chat-panel { height: 100dvh; }
 }
+
+/* ===== FIX mobile (2026-12-10): contatti + form preventivo a colonna singola ===== */
+@media (max-width: 900px) {
+  .contact-card {
+    display: block;
+    grid-template-columns: none;
+    gap: 0;
+    min-height: 0;
+    padding: clamp(24px, 5.5vw, 40px);
+    border-radius: 24px;
+  }
+  .contact-card::after { display: none; }
+  .contact-card > * { min-width: 0; }
+  .contact h2 {
+    font-size: clamp(30px, 6.4vw, 42px);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+  .contact p { max-width: none; }
+  .contact-actions { margin-top: 22px; }
+  .lead-form {
+    margin-top: 30px;
+    padding: clamp(18px, 5vw, 26px);
+    border-radius: 18px;
+  }
+  .lead-form-head h3 { font-size: clamp(19px, 4.6vw, 22px); }
+  .lead-form-head p { margin-bottom: 16px; }
+}
+
+@media (max-width: 560px) {
+  .contact { padding-bottom: 92px; }
+  .contact-card { padding: 22px 18px 26px; }
+  .contact h2 { font-size: clamp(27px, 8.4vw, 34px); }
+  .contact-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .contact-actions .contact-cta,
+  .contact-actions .contact-cta.whatsapp {
+    width: 100%;
+    justify-content: center;
+    min-height: 50px;
+    margin-top: 0;
+  }
+  .lead-form { margin-top: 26px; padding: 18px 14px 20px; }
+  .lead-grid { grid-template-columns: 1fr; gap: 13px; }
+  .lead-field-full { grid-column: auto; }
+  .lead-field input,
+  .lead-field select,
+  .lead-field textarea {
+    width: 100%;
+    font-size: 16px;
+    padding: 12px 13px;
+  }
+  .lead-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .lead-form-actions .button {
+    width: 100%;
+    justify-content: center;
+    min-height: 52px;
+  }
+  .lead-form-note { text-align: center; font-size: 11px; }
+}
+
+/* il bottone submit non deve mostrare il bordo di default del browser */
+.lead-form .button,
+.lead-form-actions .button { border: 0; }
