@@ -760,6 +760,8 @@ ${openState().open ? 'In questo momento siamo **aperti**: puoi passare.' : 'In q
     }
   ];
 
+  const NON_LATIN = /[\u0400-\u04ff\u0590-\u05ff\u0600-\u06ff\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
+
   function detectIntent(text) {
     const norm = normalise(text);
     let best = null;
@@ -1067,7 +1069,8 @@ ${openState().open ? 'In questo momento siamo **aperti**: puoi passare.' : 'In q
       return;
     }
 
-    const intent = detectIntent(text);
+    // Testo in alfabeti non latini (cinese, arabo, cirillico...): le regole italiane non servono, passo al modello.
+    const intent = NON_LATIN.test(text) ? null : detectIntent(text);
     if (intent) {
       state.misses = 0;
       await intent.reply();
