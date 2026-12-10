@@ -129,6 +129,7 @@ const trackingInput = document.querySelector('#repair-number');
 const trackingResult = document.querySelector('#tracking-result');
 const trackingApi = 'https://gnnjsfaxppqewvndvzkh.supabase.co/rest/v1/rpc/lookup_repair_status';
 const trackingPhoneApi = 'https://gnnjsfaxppqewvndvzkh.supabase.co/rest/v1/rpc/lookup_repairs_by_phone';
+const trackingDetailApi = 'https://gnnjsfaxppqewvndvzkh.supabase.co/rest/v1/rpc/lookup_repair_detail';
 const trackingKey = 'sb_publishable_QJOQrUpUERsmxrdQ72y7_Q_hq-5SGzc';
 const REQUEST_TIMEOUT_MS = 10000;
 const REFRESH_INTERVAL_MS = 30000;
@@ -183,12 +184,11 @@ function formatTrackingDate(value) {
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-// R36512345 → riparazione singola; solo cifre (almeno 6) → tutte le riparazioni di quel telefono
+// WX2607250002 (o R…) → riparazione singola; solo cifre (almeno 6) → tutte le riparazioni di quel telefono
 function parseTrackingQuery(raw) {
   const value = String(raw || '').trim();
   const digits = value.replace(/\D/g, '');
-  const letters = value.replace(/[^A-Za-z]/g, '');
-  if (/^r/i.test(value) || letters.length > 2 || digits.length < 6) {
+  if (/^[a-z]/i.test(value) || digits.length < 6) {
     return { type: 'record', value: value.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40) };
   }
   return { type: 'phone', value: digits.slice(-15) };
@@ -222,7 +222,15 @@ async function rpcCall(url, payload) {
 }
 
 async function lookupRepair(number) {
-  const rows = await rpcCall(trackingApi, { p_record_no: number });
+  // 版本优先：lookup_repair_detail 比旧函数多返回 device（品牌/型号）
+  let data;
+  try {
+    data = await rpcCall(trackingDetailApi, { p_record_no: number });
+  } catch (error) {
+    if (!error.permanent) throw error;
+    data = await rpcCall(trackingApi, { p_record_no: number });
+  }
+  const rows = Array.isArray(data) ? data : (data ? [data] : []);
   if (!rows.length) throw new Error('Numero di riparazione non trovato. Controlla la ricevuta e riprova.');
   return rows[0];
 }
