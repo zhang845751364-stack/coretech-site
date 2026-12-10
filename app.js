@@ -123,17 +123,19 @@ if (serviceGrid && !reduceMotion && window.matchMedia('(hover: hover) and (point
   });
 }
 
-/* ---------- Repair status tracking ---------- */
+/* ---------- Repair status tracking (numero ricevuta oppure telefono) ---------- */
 const trackingForm = document.querySelector('#repair-tracking-form');
 const trackingInput = document.querySelector('#repair-number');
 const trackingResult = document.querySelector('#tracking-result');
 const trackingApi = 'https://gnnjsfaxppqewvndvzkh.supabase.co/rest/v1/rpc/lookup_repair_status';
+const trackingPhoneApi = 'https://gnnjsfaxppqewvndvzkh.supabase.co/rest/v1/rpc/lookup_repairs_by_phone';
 const trackingKey = 'sb_publishable_QJOQrUpUERsmxrdQ72y7_Q_hq-5SGzc';
 const REQUEST_TIMEOUT_MS = 10000;
 const REFRESH_INTERVAL_MS = 30000;
+const TRACK_STAGES = ['Ricevuto', 'Diagnosi', 'Lavorazione', 'Pronto', 'Consegnato'];
 let trackingTimer;
 let trackingAbort;
-let lastNumber = '';
+let lastQuery = null;
 
 // Status dictionary: backend (internal repair software) may return Chinese or English
 // keys; the customer-facing label is always translated to Italian.
@@ -144,6 +146,26 @@ const publicStatus = (value) => ({
   'waiting parts': 'In attesa di ricambio', 'in repair': 'In riparazione', repairing: 'In riparazione',
   'ready for pickup': 'Pronto per il ritiro', completed: 'Completato'
 }[value] || value || 'Stato in aggiornamento');
+
+// Cinque tappe comprensibili al cliente
+function trackingStage(value) {
+  const s = String(value || '').toLowerCase();
+  if (/completat|consegnat|ritirat|chiuso|completed/.test(s)) return 4;
+  if (/pronto|ritiro|ready/.test(s)) return 3;
+  if (/riparaz|in corso|lavoraz|attesa|conferma|ricambio|ordinat|repair/.test(s)) return 2;
+  if (/diagnos|diagnosi|verific|controll/.test(s)) return 1;
+  return 0;
+}
+
+function trackingProgress(value, status) {
+  const step = trackingStage(value);
+  const percent = Math.round((step / (TRACK_STAGES.length - 1)) * 100);
+  const steps = TRACK_STAGES.map((label, index) => {
+    const cls = index < step ? 'done' : index === step ? 'on' : '';
+    return `<li class="${cls}">${label}</li>`;
+  }).join('');
+  return `<div class="tk-prog"><div class="tk-prog-head"><span>Avanzamento</span><b>${percent}%</b></div><div class="tk-bar"><i style="width:${Math.max(4, percent)}%"></i></div><ol class="tk-steps">${steps}</ol></div>`;
+}
 
 function showTracking(html, kind = '') {
   trackingResult.hidden = false;
@@ -161,22 +183,36 @@ function formatTrackingDate(value) {
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-async function lookupRepair(number) {
+// R36512345 → riparazione singola; solo cifre (almeno 6) → tutte le riparazioni di quel telefono
+function parseTrackingQuery(raw) {
+  const value = String(raw || '').trim();
+  const digits = value.replace(/\D/g, '');
+  const letters = value.replace(/[^A-Za-z]/g, '');
+  if (/^r/i.test(value) || letters.length > 2 || digits.length < 6) {
+    return { type: 'record', value: value.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40) };
+  }
+  return { type: 'phone', value: digits.slice(-15) };
+}
+
+async function rpcCall(url, payload) {
   trackingAbort?.abort();
   trackingAbort = new AbortController();
   const timeout = setTimeout(() => trackingAbort?.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(trackingApi, {
+    const response = await fetch(url, {
       method: 'POST',
       headers: { apikey: trackingKey, Authorization: `Bearer ${trackingKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_record_no: number }),
+      body: JSON.stringify(payload),
       cache: 'no-store',
       signal: trackingAbort.signal
     });
+    if (response.status === 404) {
+      const error = new Error('La ricerca per numero di telefono non è ancora attiva. Usa il numero della ricevuta.');
+      error.permanent = true;
+      throw error;
+    }
     if (!response.ok) throw new Error('Servizio momentaneamente non disponibile. Riprova tra poco.');
-    const rows = await response.json();
-    if (!rows.length) throw new Error('Numero di riparazione non trovato. Controlla la ricevuta e riprova.');
-    return rows[0];
+    return await response.json();
   } catch (error) {
     if (error.name === 'AbortError') throw new Error('La richiesta ha impiegato troppo tempo. Controlla la connessione e riprova.');
     throw error;
@@ -185,17 +221,50 @@ async function lookupRepair(number) {
   }
 }
 
+async function lookupRepair(number) {
+  const rows = await rpcCall(trackingApi, { p_record_no: number });
+  if (!rows.length) throw new Error('Numero di riparazione non trovato. Controlla la ricevuta e riprova.');
+  return rows[0];
+}
+
+async function lookupPhone(phone) {
+  const rows = await rpcCall(trackingPhoneApi, { p_phone: phone });
+  return Array.isArray(rows) ? rows : [];
+}
+
 function resetTimer() {
   clearInterval(trackingTimer);
   trackingTimer = null;
 }
 
-async function refreshTracking(number) {
+function trackingHero(repair, compact) {
+  const safeRecordNo = escapeHtml(repair.record_no);
+  const safeStatus = escapeHtml(publicStatus(repair.status));
+  if (compact) {
+    return `<div class="tk-item-top"><span class="tk-item-no">${safeRecordNo}</span><span class="tracking-status">${safeStatus}</span></div>`
+      + (repair.device ? `<p class="tk-item-dev">${escapeHtml(repair.device)}</p>` : '')
+      + trackingProgress(repair.status, safeStatus);
+  }
+  return `<div class="tracking-result-head"><div class="tracking-record"><small>Riparazione</small><strong>${safeRecordNo}</strong>${repair.device ? `<small>${escapeHtml(repair.device)}</small>` : ''}</div><div class="tracking-status">${safeStatus}</div></div>`
+    + trackingProgress(repair.status, safeStatus)
+    + `<div class="tracking-meta"><div><span>Ricevuto</span><strong>${escapeHtml(formatTrackingDate(repair.received_date))}</strong></div><div><span>Ultimo aggiornamento</span><strong>${escapeHtml(formatTrackingDate(repair.updated_at))}</strong></div></div>`;
+}
+
+async function refreshQuery(query) {
   try {
-    const repair = await lookupRepair(number);
-    const safeRecordNo = escapeHtml(repair.record_no);
-    const safeStatus = escapeHtml(publicStatus(repair.status));
-    showTracking(`<div class="tracking-result-head"><div class="tracking-record"><small>Riparazione</small><strong>${safeRecordNo}</strong></div><div class="tracking-status">${safeStatus}</div></div><div class="tracking-meta"><div><span>Ricevuto</span><strong>${escapeHtml(formatTrackingDate(repair.received_date))}</strong></div><div><span>Ultimo aggiornamento</span><strong>${escapeHtml(formatTrackingDate(repair.updated_at))}</strong></div></div>`);
+    if (query.type === 'phone') {
+      const rows = await lookupPhone(query.value);
+      if (!rows.length) {
+        resetTimer();
+        showTracking('<div class="tracking-error"><strong>Nessuna riparazione trovata con questo numero di telefono.</strong><button type="button" class="tracking-retry">Riprova</button></div>', 'error');
+        return false;
+      }
+      const list = rows.map((repair) => `<article class="tk-item">${trackingHero(repair, true)}</article>`).join('');
+      showTracking(`<p class="tk-list-head">${rows.length === 1 ? '1 riparazione' : rows.length + ' riparazioni'} per questo numero</p><div class="tk-list">${list}</div>`);
+      return true;
+    }
+    const repair = await lookupRepair(query.value);
+    showTracking(trackingHero(repair, false));
     return true;
   } catch (error) {
     resetTimer();
@@ -215,40 +284,40 @@ function setSubmitting(isSubmitting, label) {
   submitButton?.classList.toggle('is-loading', isSubmitting);
 }
 
-async function runLookup(number) {
-  lastNumber = number;
+async function runLookup(query) {
+  lastQuery = query;
   setSubmitting(true, 'Cerco…');
   showTracking('Controllo lo stato della riparazione…', 'loading');
-  const found = await refreshTracking(number);
+  const found = await refreshQuery(query);
   setSubmitting(false, 'Cerca');
   if (found) trackingTimer = setInterval(() => {
-    if (document.visibilityState === 'visible') refreshTracking(lastNumber);
+    if (document.visibilityState === 'visible') refreshQuery(lastQuery);
   }, REFRESH_INTERVAL_MS);
 }
 
 trackingForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const number = trackingInput.value.trim().replace(/[^a-zA-Z0-9-]/g, '').slice(0, 40);
-  if (!number) {
-    showTracking('<strong>Inserisci il numero di riparazione dalla ricevuta.</strong>', 'error');
+  const query = parseTrackingQuery(trackingInput.value);
+  if (!query.value || (query.type === 'record' && query.value.length < 4)) {
+    showTracking('<strong>Inserisci il numero della ricevuta (es. R36834147) oppure il tuo numero di telefono.</strong>', 'error');
     trackingInput.focus();
     return;
   }
   resetTimer();
-  runLookup(number);
+  runLookup(query);
 });
 
 // Retry button inside error state
 trackingResult?.addEventListener('click', (event) => {
   const retry = event.target.closest('.tracking-retry');
-  if (!retry || !lastNumber) return;
-  runLookup(lastNumber);
+  if (!retry || !lastQuery) return;
+  runLookup(lastQuery);
 });
 
 // Pause polling when the tab is hidden, resume when visible again
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && lastNumber && !trackingTimer) {
-    trackingTimer = setInterval(() => refreshTracking(lastNumber), REFRESH_INTERVAL_MS);
+  if (document.visibilityState === 'visible' && lastQuery && !trackingTimer) {
+    trackingTimer = setInterval(() => refreshQuery(lastQuery), REFRESH_INTERVAL_MS);
   }
 });
 
