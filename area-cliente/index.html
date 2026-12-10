@@ -172,9 +172,19 @@
   };
   var itPay = function (v) { return v ? (PAY_IT[String(v).trim()] || String(v)) : ''; };
 
+  // il gestionale manda gli stati in cinese: prima si traducono, poi si calcola la tappa
+  var STATUS_IT = {
+    '已收机': 'Dispositivo ricevuto', '检测中': 'In diagnosi', '待客户确认': 'In attesa di conferma',
+    '等待配件': 'In attesa di ricambio', '维修中': 'In riparazione', '待取机': 'Pronto per il ritiro', '已完成': 'Completato'
+  };
+  var itStatus = function (v) { return v ? (STATUS_IT[String(v).trim()] || String(v).trim()) : 'In aggiornamento'; };
+  var CN_STAGE = { '已收机': 0, '检测中': 1, '待客户确认': 2, '等待配件': 2, '维修中': 2, '待取机': 3, '已完成': 4 };
+
   // 5 tappe: in negozio il cliente le capisce al volo.
   function stageOf(status) {
-    var s = String(status || '').toLowerCase();
+    var raw = String(status || '').trim();
+    if (CN_STAGE[raw] !== undefined) return CN_STAGE[raw];
+    var s = itStatus(raw).toLowerCase();
     if (/completat|consegnat|ritirat|chiuso|done/.test(s)) return 4;
     if (/pronto|ritiro|da ritirare/.test(s)) return 3;
     if (/riparaz|in corso|lavoraz|attesa|conferma|ricambio|ordinat|test/.test(s)) return 2;
@@ -202,7 +212,9 @@
 
   function stateClass(r) {
     if (r.done) return 'st done';
-    if (String(r.status).indexOf('attesa') >= 0) return 'st wait';
+    var s = itStatus(r.status).toLowerCase();
+    if (s.indexOf('attesa') >= 0) return 'st wait';
+    if (s.indexOf('pronto') >= 0 || /completat|consegnat/.test(s)) return 'st done';
     return 'st';
   }
 
@@ -227,7 +239,7 @@
     $('records').innerHTML = recs.length
       ? recs.map(function (r) {
           var full = stageOf(r.status) >= 4;
-          return '<article class="int"><div class="int-top"><span class="no">' + esc(r.no) + '</span><span class="' + stateClass(r) + '">' + esc(r.status) + '</span></div>'
+          return '<article class="int"><div class="int-top"><span class="no">' + esc(r.no) + '</span><span class="' + stateClass(r) + '">' + esc(itStatus(r.status)) + '</span></div>'
             + '<p class="dev">' + esc(r.device) + '</p>'
             + (r.fault ? '<p class="fault">' + esc(r.fault) + '</p>' : '')
             + '<div class="mini' + (full ? ' full' : '') + '"><i style="width:' + Math.max(4, Math.round(stageOf(r.status) / 4 * 100)) + '%"></i></div>'
