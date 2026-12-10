@@ -112,6 +112,26 @@ html.ct-noanim .reveal,html.ct-noanim [data-reveal]{opacity:1!important;transfor
   .area-link{margin:16px 0 0;font-size:12.5px}
   .area-link a{color:#70a7ff;font-weight:700;text-decoration:none}
   .area-link a:hover{text-decoration:underline}
+  .tk-prog{margin-top:16px}
+  .tk-prog-head{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#8faed4}
+  .tk-prog-head b{color:#fff;font:700 11px 'Space Grotesk'}
+  .tk-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:8px}
+  .tk-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#70a7ff,#a9d0ff);transition:width .6s cubic-bezier(.4,0,.2,1)}
+  .tk-steps{list-style:none;display:flex;margin:9px 0 0;padding:0}
+  .tk-steps li{flex:1;font-size:9.5px;line-height:1.25;color:#7d99bd}
+  .tk-steps li:nth-child(2),.tk-steps li:nth-child(3),.tk-steps li:nth-child(4){text-align:center}
+  .tk-steps li:last-child{text-align:right}
+  .tk-steps li.on{color:#fff;font-weight:700}
+  .tk-steps li.done{color:#a9d0ff}
+  .tk-list-head{margin:0;color:#c9ddf8;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+  .tk-list{display:grid;gap:10px;margin-top:12px}
+  .tk-item{border:1px solid rgba(159,198,255,.16);border-radius:11px;padding:13px 14px;background:rgba(255,255,255,.06)}
+  .tk-item-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .tk-item-no{font:600 14px 'Space Grotesk';color:#fff}
+  .tk-item-dev{margin:4px 0 0;color:#9cb6d8;font-size:12px}
+  .tk-item .tk-steps li{font-size:9px}
+  .tk-item .tracking-status{font-size:11.5px}
+  @media (max-width:520px){.tk-steps li{font-size:8.5px}}
 </style>
 </head>
   <body>
@@ -171,16 +191,16 @@ html.ct-noanim .reveal,html.ct-noanim [data-reveal]{opacity:1!important;transfor
       <section class="tracking section-wrap reveal" id="stato-riparazione" data-reveal="left">
         <div class="tracking-shell">
           <div class="tracking-copy">
-            <div class="eyebrow light"><i></i> Area cliente</div>
+            <div class="eyebrow light"><i></i> Stato riparazione</div>
             <h2>Segui il tuo<br /><em>dispositivo.</em></h2>
-            <p>Inserisci il numero della tua ricevuta per vedere in pochi secondi lo stato della riparazione.</p>
+            <p>Inserisci il numero della ricevuta per vedere una riparazione, oppure il tuo numero di telefono per vedere tutte le tue riparazioni e a che punto sono.</p>
             <div class="tracking-note"><svg class="icon" aria-hidden="true"><use href="#icon-refresh" /></svg> Aggiornamento automatico dello stato</div>
           </div>
           <div class="tracking-panel">
             <form class="tracking-form" id="repair-tracking-form" novalidate>
-              <label for="repair-number">Numero riparazione</label>
-              <div class="tracking-input-row"><input id="repair-number" name="repair-number" autocomplete="off" inputmode="text" spellcheck="false" placeholder="es. R12345678" required /><button class="button primary" type="submit"><span class="tracking-submit-label">Cerca</span><svg class="icon tracking-submit-icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></button></div>
-              <small>Il numero si trova sulla ricevuta consegnata in negozio.</small>
+              <label for="repair-number">Numero ricevuta o telefono</label>
+              <div class="tracking-input-row"><input id="repair-number" name="repair-number" autocomplete="off" inputmode="text" spellcheck="false" placeholder="es. R36834147 o 370 375 4392" required /><button class="button primary" type="submit"><span class="tracking-submit-label">Cerca</span><svg class="icon tracking-submit-icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></button></div>
+              <small>Il numero è in alto sulla ricevuta. Solo cifre (almeno 6) = elenco di tutte le riparazioni di quel telefono.</small>
             </form>
             <p class="area-link"><a href="/area-cliente/">Area cliente: storico, saldo e punti <span aria-hidden="true">&rarr;</span></a></p>
             <div class="tracking-result" id="tracking-result" aria-live="polite" aria-atomic="true" role="status" hidden></div>
