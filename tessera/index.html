@@ -131,6 +131,7 @@
     $('area').href = '/area-cliente/#c=' + encodeURIComponent(m0.code);
     bind();
     rot.ry = -16; rot.rx = 4; applyRot();
+    if (/[?&]back=1/.test(location.search)) { rot.ry = 180; applyRot(); return; }
     // piccolo giro di presentazione, poi si ferma
     setTimeout(function () { rot.ry = 0; applyRot(); }, 500);
     setTimeout(function () { rot.ry = 180; applyRot(); }, 1500);
