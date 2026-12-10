@@ -148,9 +148,14 @@ const publicStatus = (value) => ({
   'ready for pickup': 'Pronto per il ritiro', completed: 'Completato'
 }[value] || value || 'Stato in aggiornamento');
 
-// Cinque tappe comprensibili al cliente
+// Cinque tappe comprensibili al cliente.
+// Il gestionale manda gli stati in cinese: vanno mappati PRIMA di tradurli,
+// altrimenti ogni riparazione resterebbe ferma a "Ricevuto / 0%".
+const CN_STAGE = { '已收机': 0, '检测中': 1, '待客户确认': 2, '等待配件': 2, '维修中': 2, '待取机': 3, '已完成': 4 };
 function trackingStage(value) {
-  const s = String(value || '').toLowerCase();
+  const raw = String(value || '').trim();
+  if (raw in CN_STAGE) return CN_STAGE[raw];
+  const s = String(publicStatus(raw) || '').toLowerCase();
   if (/completat|consegnat|ritirat|chiuso|completed/.test(s)) return 4;
   if (/pronto|ritiro|ready/.test(s)) return 3;
   if (/riparaz|in corso|lavoraz|attesa|conferma|ricambio|ordinat|repair/.test(s)) return 2;
