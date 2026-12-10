@@ -134,6 +134,8 @@ const trackingKey = 'sb_publishable_QJOQrUpUERsmxrdQ72y7_Q_hq-5SGzc';
 const REQUEST_TIMEOUT_MS = 10000;
 const REFRESH_INTERVAL_MS = 30000;
 const TRACK_STAGES = ['Ricevuto', 'Diagnosi', 'Lavorazione', 'Pronto', 'Consegnato'];
+// Sulle schede strette (elenco per telefono) le etichette lunghe andrebbero a capo
+const TRACK_STAGES_SHORT = ['Ricevuto', 'Diagnosi', 'Lavoraz.', 'Pronto', 'Consegn.'];
 let trackingTimer;
 let trackingAbort;
 let lastQuery = null;
@@ -163,10 +165,11 @@ function trackingStage(value) {
   return 0;
 }
 
-function trackingProgress(value, status) {
+function trackingProgress(value, status, compact = false) {
   const step = trackingStage(value);
   const percent = Math.round((step / (TRACK_STAGES.length - 1)) * 100);
-  const steps = TRACK_STAGES.map((label, index) => {
+  const labels = compact ? TRACK_STAGES_SHORT : TRACK_STAGES;
+  const steps = labels.map((label, index) => {
     const cls = index < step ? 'done' : index === step ? 'on' : '';
     return `<li class="${cls}">${label}</li>`;
   }).join('');
@@ -256,7 +259,7 @@ function trackingHero(repair, compact) {
   if (compact) {
     return `<div class="tk-item-top"><span class="tk-item-no">${safeRecordNo}</span><span class="tracking-status">${safeStatus}</span></div>`
       + (repair.device ? `<p class="tk-item-dev">${escapeHtml(repair.device)}</p>` : '')
-      + trackingProgress(repair.status, safeStatus);
+      + trackingProgress(repair.status, safeStatus, true);
   }
   return `<div class="tracking-result-head"><div class="tracking-record"><small>Riparazione</small><strong>${safeRecordNo}</strong>${repair.device ? `<small>${escapeHtml(repair.device)}</small>` : ''}</div><div class="tracking-status">${safeStatus}</div></div>`
     + trackingProgress(repair.status, safeStatus)
