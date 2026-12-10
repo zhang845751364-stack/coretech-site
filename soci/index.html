@@ -205,9 +205,10 @@
     return '39' + d.replace(/^0+/, '');
   }
   function waText(m) {
-    return 'Ciao ' + (m.name || '') + ', ecco il tuo codice socio CORE TECH: ' + m.code + '\n\n' +
+    return 'Ciao ' + (m.name || '') + ', ecco la tua tessera socio CORE TECH: ' + m.code + '\n\n' +
+      'Qui la vedi in 3D e puoi girarla: https://coretechbrescia.it/tessera/?c=' + encodeURIComponent(m.code) + '\n' +
       "Ti serve per l'area cliente su coretechbrescia.it/area-cliente: lì vedi i tuoi interventi, il saldo e i punti.\n" +
-      'Tienilo per te, funziona come una chiave.';
+      'Tienila per te, funziona come una chiave.';
   }
 
   function render() {
@@ -228,6 +229,7 @@
         + '<td data-l="Azioni"><span class="acts">'
         + '<button class="mini" data-card="' + esc(m.memberNo) + '">Tessera</button>'
         + '<button class="mini" data-copy="' + esc(m.code) + '">Copia</button>'
+        + '<button class="mini" data-link="' + esc(m.code) + '">Link 3D</button>'
         + (m.phone ? '<a class="mini wa" target="_blank" rel="noopener" href="https://wa.me/' + waPhone(m.phone) + '?text=' + encodeURIComponent(waText(m)) + '">WhatsApp</a>' : '')
         + '<button class="mini" data-rotate="' + esc(m.id) + '">Nuovo codice</button>'
         + '</span></td>'
@@ -269,6 +271,13 @@
   $('rows').addEventListener('click', function (ev) {
     var cd = ev.target.getAttribute('data-card');
     if (cd) { openCard(cd); return; }
+    var ck = ev.target.getAttribute('data-link');
+    if (ck) {
+      var url = 'https://coretechbrescia.it/tessera/?c=' + encodeURIComponent(ck);
+      navigator.clipboard.writeText(url).then(function () { toast('Link copiato: aprilo dal telefono del cliente'); })
+        .catch(function () { toast(url); });
+      return;
+    }
     var cp = ev.target.getAttribute('data-copy');
     if (cp) {
       navigator.clipboard.writeText(cp).then(function () { toast('Codice copiato'); }).catch(function () { toast(cp); });
