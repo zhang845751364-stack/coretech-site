@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow" />
 <meta name="theme-color" content="#121315" />
 <title>Area cliente — CORE TECH Brescia</title>
-<meta name="description" content="Entra nella tua area cliente CORE TECH: storico interventi, saldo del credito e punti accumulati." />
+<meta name="description" content="Entra nella tua area cliente CORE TECH: storico interventi, saldo del credito e punti accumulati. Oppure segui la riparazione con il numero della ricevuta." />
 <link rel="canonical" href="https://coretechbrescia.it/area-cliente/" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -29,9 +29,6 @@
   .btn-full{width:100%;justify-content:center;padding:15px 20px;margin-top:6px;border:0;cursor:pointer;font-family:'DM Sans',sans-serif}
   .btn-full[disabled]{opacity:.6;cursor:progress}
   .msg{margin:14px 0 0;font-size:13.5px;line-height:1.6;border-radius:8px;padding:11px 13px}
-  .tabs{display:flex;gap:6px;background:#f2f3ef;border-radius:9px;padding:5px;margin:0 0 18px}
-  .tabs .tab{flex:1;border:0;background:none;padding:10px 8px;border-radius:7px;font:700 12.5px 'DM Sans',sans-serif;color:#71746d;cursor:pointer}
-  .tabs .tab.on{background:#fff;color:#121315;box-shadow:0 1px 3px rgba(18,19,21,.10)}
   .msg.err{background:#fdeceb;color:#8c2b22}
   .msg.ok{background:#eaf6ee;color:#1c6b3a}
   .hello{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 20px}
@@ -40,6 +37,7 @@
   .hello p.meta-line{margin:0;font-size:13px;color:#777a7e}
   .pill-lv{display:inline-block;background:#eaf1fe;color:#2f6bd0;font-size:12px;font-weight:700;border-radius:999px;padding:6px 11px;margin-left:8px;vertical-align:middle}
   .linkbtn{background:none;border:1px solid #d5d8d0;border-radius:8px;padding:10px 14px;font:700 12.5px 'DM Sans',sans-serif;color:#4a4d49;cursor:pointer;white-space:nowrap}
+  .ghost-link{display:inline-block;margin:16px 0 0;background:none;border:0;padding:0;font:700 13.5px 'DM Sans',sans-serif;color:#2f6bd0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 8px}
   .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
   .stat span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9b9e98;font-weight:700;margin:0 0 10px}
@@ -68,9 +66,42 @@
   .cta-box{margin:26px 0 0;background:var(--ink);color:#fff;border-radius:12px;padding:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
   .cta-box p{margin:0;color:#b7c4d6;font-size:13.5px}
   .cta-box b{display:block;color:#fff;font:600 17px 'Space Grotesk',sans-serif;margin-bottom:4px;letter-spacing:-.3px}
+
+  /* barra di avanzamento riparazione */
+  .prog{margin:4px 0 0}
+  .prog-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+  .prog-head b{font:600 15px 'Space Grotesk',sans-serif;letter-spacing:-.2px}
+  .prog-head span{font-size:12px;font-weight:700;color:#2f6bd0}
+  .prog-line{position:relative;height:7px;background:#eceee8;border-radius:99px;overflow:hidden}
+  .prog-line i{display:block;height:100%;background:linear-gradient(90deg,#4387ee,#2f6bd0);border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+  .prog-steps{list-style:none;display:flex;gap:0;margin:12px 0 0;padding:0}
+  .prog-steps li{flex:1;font-size:11.5px;line-height:1.25;color:#a9aca4;font-weight:500}
+  .prog-steps li:nth-child(2){text-align:center}
+  .prog-steps li:nth-child(3){text-align:center}
+  .prog-steps li:nth-child(4){text-align:center}
+  .prog-steps li.on{color:#2f6bd0;font-weight:700}
+  .prog-steps li.done{color:#4a4d47}
+  .prog-steps li:last-child{text-align:right}
+  .mini{height:4px;background:#eceee8;border-radius:99px;overflow:hidden;margin:12px 0 0}
+  .mini i{display:block;height:100%;background:#8fb4f4;border-radius:99px}
+  .mini.full i{background:#63b98a}
+  .rec-hero{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+  .rec-hero .dev{font:600 clamp(20px,3vw,26px)/1.2 'Space Grotesk',sans-serif;letter-spacing:-.8px;margin:0;color:#121315}
+  .rec-hero .fault{margin:4px 0 0;font-size:13.5px;color:#6e716a;line-height:1.55}
+  .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px;margin:18px 0 0;padding:18px 0 0;border-top:1px dashed #e6e7e0}
+  .kv div{font-size:13.5px;color:#4c4f48}
+  .kv small{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#9b9e98;font-weight:700;margin:0 0 4px}
+  .track-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
   @media (max-width:640px){
     .stats{grid-template-columns:1fr 1fr}
     .stat:first-child{grid-column:1/-1}
+    .prog-steps li{font-size:10px}
+    .kv{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    .topbar .right a.phone{display:none}
+    .shell{padding:0 18px}
+    .panel{padding:20px 18px}
   }
 </style>
 </head>
@@ -84,38 +115,43 @@
   <nav class="crumb" aria-label="Percorso"><a href="https://coretechbrescia.it/">Home</a><span>/</span><strong style="color:#2b2d29">Area cliente</strong></nav>
 
   <h1>La tua area <em>cliente.</em></h1>
-  <p class="lead">Accedi con il codice socio che ti consegniamo in negozio: dentro trovi gli interventi fatti, il saldo del credito e i punti accumulati. Non hai il codice? Entra con il numero della ricevuta.</p>
+  <p class="lead">Accedi con il codice socio che ti consegniamo in negozio: dentro trovi gli interventi fatti, il saldo del credito e i punti accumulati. Se ti serve solo sapere a che punto è la riparazione, usa il numero della ricevuta.</p>
 
   <section class="panel" id="login-panel" style="margin-top:28px">
-    <h2>Accedi</h2>
-    <p class="sub">Con il codice socio che ti abbiamo dato in negozio. Se non ce l'hai, entra con la ricevuta.</p>
-    <div class="tabs" role="tablist">
-      <button type="button" class="tab on" data-mode="code" role="tab" aria-selected="true">Codice socio</button>
-      <button type="button" class="tab" data-mode="receipt" role="tab" aria-selected="false">Numero ricevuta</button>
-    </div>
+    <h2>Accedi con il codice socio</h2>
+    <p class="sub">Il codice socio è l'unico modo per entrare nell'area riservata: saldo, punti e storico completo. Te lo diamo in negozio o su WhatsApp.</p>
     <form id="login-form" novalidate>
-      <div id="mode-code">
-        <div class="field">
-          <label for="socio-code">Codice socio</label>
-          <input id="socio-code" type="text" autocomplete="off" spellcheck="false" placeholder="CT-7K4P-9M2X" style="letter-spacing:.08em;text-transform:uppercase" />
-          <small>Te lo comunichiamo in negozio o su WhatsApp. Non è stampato su nessun documento.</small>
-        </div>
-      </div>
-      <div id="mode-receipt" hidden>
-        <div class="field">
-          <label for="phone">Numero di telefono</label>
-          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="370 375 4392" />
-        </div>
-        <div class="field">
-          <label for="code">Numero ricevuta</label>
-          <input id="code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="R36834147" />
-          <small>È il codice stampato in alto sulla ricevuta di consegna (es. R36834147).</small>
-        </div>
+      <div class="field">
+        <label for="socio-code">Codice socio</label>
+        <input id="socio-code" type="text" autocomplete="off" spellcheck="false" placeholder="CT-7K4P-9M2X" style="letter-spacing:.08em;text-transform:uppercase" />
+        <small>8 caratteri, del tipo CT-7K4P-9M2X. Non è il numero della tessera.</small>
       </div>
       <button class="btn primary btn-full" type="submit" id="login-btn">Entra</button>
       <div id="login-msg" class="msg" role="alert" hidden></div>
     </form>
+    <button class="ghost-link" type="button" id="track-toggle">Hai solo la ricevuta? Segui la riparazione senza accedere →</button>
   </section>
+
+  <section class="panel" id="track-panel" style="margin-top:14px" hidden>
+    <h2>Segui la riparazione</h2>
+    <p class="sub">Numero di telefono e numero della ricevuta: vedi solo a che punto è quel singolo intervento. Saldo e punti restano nell'area con codice socio.</p>
+    <form id="track-form" novalidate>
+      <div class="field">
+        <label for="phone">Numero di telefono</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="370 375 4392" />
+      </div>
+      <div class="field">
+        <label for="code">Numero ricevuta</label>
+        <input id="code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="R36834147" />
+        <small>È il codice stampato in alto sulla ricevuta di consegna (es. R36834147).</small>
+      </div>
+      <button class="btn primary btn-full" type="submit" id="track-btn">Vedi lo stato</button>
+      <div id="track-msg" class="msg" role="alert" hidden></div>
+    </form>
+    <button class="ghost-link" type="button" id="track-close">← Torna all'accesso con codice socio</button>
+  </section>
+
+  <section id="track-result" hidden></section>
 
   <section id="dash" hidden>
     <div class="hello">
@@ -174,6 +210,36 @@
     var d = new Date(v.length <= 10 ? v + 'T12:00:00' : v);
     return isNaN(d) ? String(v) : d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
   };
+  var PAY_IT = {
+    '现金': 'Contanti', '刷卡': 'Carta', '转账': 'Bonifico', '银行转账': 'Bonifico',
+    '会员余额': 'Saldo socio', '已付款': 'Pagato', '未付款': 'Da pagare',
+    'PayPal': 'PayPal'
+  };
+  var itPay = function (v) { return v ? (PAY_IT[String(v).trim()] || String(v)) : ''; };
+
+  // 5 tappe: in negozio il cliente le capisce al volo.
+  var STAGES = ['Ricevuto', 'Diagnosi', 'Lavorazione', 'Pronto', 'Consegnato'];
+  function stageOf(status) {
+    var s = String(status || '').toLowerCase();
+    if (/completat|consegnat|ritirat|chiuso|done/.test(s)) return 4;
+    if (/pronto|ritiro|da ritirare/.test(s)) return 3;
+    if (/riparaz|in corso|lavoraz|attesa|conferma|ricambio|ordinat|test/.test(s)) return 2;
+    if (/diagnos|diagnosi|verific|controll/.test(s)) return 1;
+    return 0;
+  }
+  function progressBlock(status, opts) {
+    opts = opts || {};
+    var step = stageOf(status);
+    var pct = Math.round((step / (STAGES.length - 1)) * 100);
+    var steps = STAGES.map(function (label, i) {
+      var cls = i < step ? 'done' : i === step ? 'on' : '';
+      return '<li class="' + cls + '">' + esc(label) + '</li>';
+    }).join('');
+    return '<div class="prog">'
+      + (opts.head === false ? '' : '<div class="prog-head"><b>' + esc(opts.title || 'Avanzamento riparazione') + '</b><span>' + pct + '%</span></div>')
+      + '<div class="prog-line"><i style="width:' + Math.max(4, pct) + '%"></i></div>'
+      + '<ol class="prog-steps">' + steps + '</ol></div>';
+  }
 
   function call(body) {
     return fetch(API, {
@@ -201,6 +267,8 @@
 
   function render(d) {
     $('login-panel').hidden = true;
+    $('track-panel').hidden = true;
+    $('track-result').hidden = true;
     $('dash').hidden = false;
     var p = d.profile || {};
     $('who').textContent = (p.name || 'Cliente');
@@ -216,13 +284,15 @@
     $('since').textContent = p.since ? 'socio dal ' + p.since.split('-').reverse().join('/') : 'cliente non tessarato';
 
     var recs = d.records || [];
-    $('records-sub').textContent = recs.length ? 'Gli ultimi interventi registrati a tuo nome.' : 'Nessun intervento registrato con questo numero.';
+    $('records-sub').textContent = recs.length ? 'Gli ultimi interventi registrati a tuo nome, con l\'avanzamento.' : 'Nessun intervento registrato con questo numero.';
     $('records').innerHTML = recs.length
       ? recs.map(function (r) {
+          var full = stageOf(r.status) >= 4;
           return '<article class="int"><div class="int-top"><span class="no">' + esc(r.no) + '</span><span class="' + stateClass(r) + '">' + esc(r.status) + '</span></div>'
             + '<p class="dev">' + esc(r.device) + '</p>'
             + (r.fault ? '<p class="fault">' + esc(r.fault) + '</p>' : '')
-            + '<div class="int-foot"><span>' + esc(fmtDate(r.date)) + (r.payment ? ' · ' + esc(r.payment) : '') + '</span><strong>' + (r.amount ? eur.format(r.amount) : '—') + '</strong></div></article>';
+            + '<div class="mini' + (full ? ' full' : '') + '"><i style="width:' + Math.max(4, Math.round(stageOf(r.status) / 4 * 100)) + '%"></i></div>'
+            + '<div class="int-foot"><span>' + esc(fmtDate(r.date)) + (r.payment ? ' · ' + esc(itPay(r.payment)) : '') + '</span><strong>' + (r.amount ? eur.format(r.amount) : '—') + '</strong></div></article>';
         }).join('')
       : '<div class="empty">Ancora nessun intervento con questo numero di telefono.</div>';
 
@@ -243,57 +313,70 @@
     }
   }
 
+  // 只用电话 + 收据号：只显示那一张维修单和进度条，不显示余额/积分/流水
+  function renderTrack(rec, phone) {
+    $('login-panel').hidden = true;
+    $('track-panel').hidden = true;
+    $('dash').hidden = true;
+    var box = $('track-result');
+    var done = stageOf(rec.status) >= 4;
+    box.hidden = false;
+    box.innerHTML = '<section class="panel"><div class="track-head"><div><p class="kicker" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9b9e98;font-weight:700;margin:0 0 8px">Pratica ' + esc(rec.no) + '</p>'
+      + '<p class="rec-hero"><span class="dev">' + esc(rec.device || 'Dispositivo') + '</span></p>'
+      + (rec.fault ? '<p class="fault">' + esc(rec.fault) + '</p>' : '')
+      + '</div><span class="' + stateClass(rec) + '">' + esc(rec.status) + '</span></div>'
+      + progressBlock(rec.status, { title: done ? 'Riparazione completata' : 'A che punto siamo' })
+      + '<div class="kv">'
+      + '<div><small>Consegna</small>' + esc(fmtDate(rec.date)) + '</div>'
+      + '<div><small>Telefono</small>' + esc(phone || rec.phone || '—') + '</div>'
+      + (rec.payment ? '<div><small>Pagamento</small>' + esc(itPay(rec.payment)) + '</div>' : '')
+      + (rec.amount ? '<div><small>Importo</small>' + eur.format(rec.amount) + '</div>' : '')
+      + '</div>'
+      + '<div class="cta-box" style="margin-top:22px"><div><b>' + (done ? 'Puoi passare a ritirarlo' : 'Ti avvisiamo appena è pronto') + '</b><p>' + (done ? 'Siamo in Via Luigi Apollonio 15, lun–sab 09:30–12:30 e 14:00–19:00.' : 'Il tempo dipende dal ricambio. Se vuoi un aggiornamento scrivici su WhatsApp con il numero ' + esc(rec.no) + '.') + '</p></div>'
+      + '<a class="btn primary" style="background:#fff;color:#121315" href="https://wa.me/393272734276?text=' + encodeURIComponent('Ciao, info sulla pratica ' + (rec.no || '')) + '">Chiedi aggiornamento</a></div>'
+      + '<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="linkbtn" type="button" id="track-back">← Nuova ricerca</button>'
+      + '<a class="linkbtn" style="display:inline-flex;align-items:center;text-decoration:none" href="#accedi" data-open-login>Ho il codice socio: entra nell\'area</a></div>'
+      + '<p style="margin:16px 0 0;font-size:12.5px;color:#9b9e98">Con la ricevuta vedi solo questa pratica. Saldo, punti e storico completo sono nell\'area con codice socio.</p>'
+      + '</section>';
+    $('track-back').addEventListener('click', function () { box.hidden = true; $('track-panel').hidden = false; $('phone').value = ''; $('code').value = ''; msg($('track-msg'), ''); });
+    var ol = box.querySelector('[data-open-login]');
+    if (ol) ol.addEventListener('click', function (e) { e.preventDefault(); box.hidden = true; $('login-panel').hidden = false; $('socio-code').focus(); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function showLogin(text) {
     $('dash').hidden = true;
+    $('track-result').hidden = true;
     $('login-panel').hidden = false;
     if (text) msg($('login-msg'), text, 'err'); else msg($('login-msg'), '');
   }
 
-  var mode = 'code';
-  function setMode(next) {
-    mode = next;
-    document.querySelectorAll('.tab').forEach(function (t) {
-      var on = t.getAttribute('data-mode') === next;
-      t.classList.toggle('on', on);
-      t.setAttribute('aria-selected', String(on));
-    });
-    $('mode-code').hidden = next !== 'code';
-    $('mode-receipt').hidden = next !== 'receipt';
-    msg($('login-msg'), '');
-  }
-  document.querySelectorAll('.tab').forEach(function (t) {
-    t.addEventListener('click', function () { setMode(t.getAttribute('data-mode')); });
+  $('track-toggle').addEventListener('click', function () {
+    $('track-panel').hidden = false;
+    msg($('track-msg'), '');
+    $('phone').focus();
+    $('track-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('track-close').addEventListener('click', function () {
+    $('track-panel').hidden = true;
+    $('socio-code').focus();
   });
 
   $('login-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var payload = null;
     var sc = $('socio-code').value.trim();
-    var phone = $('phone').value.trim();
-    var code = $('code').value.trim();
-
-    if (mode === 'code') {
-      if (/^CT-?\d{1,5}$/i.test(sc.replace(/\s/g, ''))) {
-        msg($('login-msg'), 'CT-0001 è il numero della tessera, non il codice di accesso. Il codice è quello a 8 caratteri, tipo CT-7K4P-9M2X.', 'err');
-        return;
-      }
-      if (sc.replace(/[^A-Za-z0-9]/g, '').length < 8) {
-        msg($('login-msg'), 'Il codice socio ha 8 caratteri, del tipo CT-7K4P-9M2X.', 'err');
-        return;
-      }
-      payload = { action: 'login-code', code: sc };
-    } else {
-      if (phone.replace(/\D/g, '').length < 8 || code.length < 4) {
-        msg($('login-msg'), 'Controlla numero di telefono e codice ricevuta.', 'err');
-        return;
-      }
-      payload = { action: 'login', phone: phone, code: code };
+    if (/^CT-?\d{1,5}$/i.test(sc.replace(/\s/g, ''))) {
+      msg($('login-msg'), 'Questo è il numero della tessera: per entrare serve il codice socio a 8 caratteri, tipo CT-7K4P-9M2X.', 'err');
+      return;
     }
-
+    if (sc.replace(/[^A-Za-z0-9]/g, '').length < 8) {
+      msg($('login-msg'), 'Il codice socio ha 8 caratteri, del tipo CT-7K4P-9M2X.', 'err');
+      return;
+    }
     var btn = $('login-btn');
     btn.disabled = true; btn.textContent = 'Verifico…';
     msg($('login-msg'), '');
-    call(payload)
+    call({ action: 'login-code', code: sc })
       .then(function (d) {
         if (d.token) localStorage.setItem(KEY, d.token);
         render(d);
@@ -305,10 +388,36 @@
       .then(function () { btn.disabled = false; btn.textContent = 'Entra'; });
   });
 
+  $('track-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var phone = $('phone').value.trim();
+    var code = $('code').value.trim();
+    if (phone.replace(/\D/g, '').length < 8 || code.length < 4) {
+      msg($('track-msg'), 'Controlla numero di telefono e numero ricevuta.', 'err');
+      return;
+    }
+    var btn = $('track-btn');
+    btn.disabled = true; btn.textContent = 'Cerco…';
+    msg($('track-msg'), '');
+    call({ action: 'login', phone: phone, code: code })
+      .then(function (d) {
+        var recs = d.records || [];
+        var want = code.replace(/\s/g, '').toUpperCase();
+        var rec = recs.filter(function (r) { return String(r.no || '').replace(/\s/g, '').toUpperCase() === want; })[0];
+        if (!rec && recs.length === 1) rec = recs[0];
+        if (!rec) { msg($('track-msg'), 'Con questi dati non trovo la pratica. Controlla il numero della ricevuta.', 'err'); return; }
+        // 不保存 token：用收据查进度只是一次性查询，刷新后不会自动进会员区
+        renderTrack(rec, phone);
+      })
+      .catch(function (e) {
+        msg($('track-msg'), e.message || 'Non riesco a verificare i dati.', 'err');
+      })
+      .then(function () { btn.disabled = false; btn.textContent = 'Vedi lo stato'; });
+  });
+
   $('logout').addEventListener('click', function () {
     localStorage.removeItem(KEY);
     $('phone').value = ''; $('code').value = ''; $('socio-code').value = '';
-    setMode('code');
     showLogin('');
   });
 
@@ -322,7 +431,6 @@
   // QR della tessera: /area-cliente/#c=CT-XXXX-XXXX precompila il codice
   var mh = (location.hash || '').match(/[#&]c=([A-Za-z0-9-]+)/);
   if (mh && !saved) {
-    setMode('code');
     $('socio-code').value = decodeURIComponent(mh[1]);
     history.replaceState(null, '', location.pathname);
     setTimeout(function () { $('login-btn').focus(); }, 60);
