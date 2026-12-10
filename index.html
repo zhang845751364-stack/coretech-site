@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-build="20261210i">
+<html lang="it" data-build="20261210j">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,7 +23,6 @@
     <meta property="og:image:alt" content="CORE TECH Brescia, riparazioni smartphone tablet e computer" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://coretechbrescia.it/og/coretech-og.jpg" />
-    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="CORE TECH Brescia — Riparazioni smartphone, tablet e computer" />
     <meta name="twitter:description" content="Riparazioni smartphone, tablet e computer a Brescia. Preventivo trasparente e ritiro in negozio." />
 
@@ -74,8 +73,7 @@
         }
       ],
       "vatID": "IT01939010334",
-      "priceRange": "€€",
-      "areaServed": "Brescia e provincia"
+      "priceRange": "€€"
     }
     </script>
   <script>
@@ -100,6 +98,17 @@ setTimeout(function(){ try{ if(!window.__ctAppReady){ document.documentElement.c
 </script>
 <style>
 html.ct-noanim .reveal,html.ct-noanim [data-reveal]{opacity:1!important;transform:none!important;animation:none!important;filter:none!important}
+</style>
+<style>
+  .vid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .vid-card{margin:0;background:#0d1622;border:1px solid #22303f;border-radius:12px;overflow:hidden;transition:border-color .2s}
+  .vid-card:hover{border-color:#3d6bb3}
+  .vid-card video{display:block;width:100%;aspect-ratio:16/9;background:#060a10;object-fit:cover}
+  .vid-card figcaption{padding:16px 18px 18px}
+  .vid-card strong{display:block;font:600 16px 'Space Grotesk',sans-serif;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+  .vid-card span{display:block;color:#9aa9bd;font-size:13px;line-height:1.6}
+  .vid-note{display:flex;align-items:flex-start;gap:8px;margin:16px 0 0;color:#7c8a9c;font-size:12px;line-height:1.6}
+  .vid-note svg{width:15px;height:15px;flex:none;margin-top:2px;stroke:#5d7a9c}
 </style>
 </head>
   <body>
@@ -127,7 +136,7 @@ html.ct-noanim .reveal,html.ct-noanim [data-reveal]{opacity:1!important;transfor
     <header class="topbar" id="site-header">
       <a class="brand" href="#home" aria-label="CORE TECH home"><span class="brand-mark">C</span><span>CORE<span>TECH</span></span></a>
       <nav class="nav" id="primary-navigation" aria-label="Navigazione principale" aria-hidden="false">
-        <a href="#servizi">Servizi</a><a href="/riparazioni/">Riparazioni</a><a href="#stato-riparazione">Stato riparazione</a><a href="#perche">Perché noi</a><a href="#contatti">Contatti</a>
+        <a href="#servizi">Servizi</a><a href="/riparazioni/">Riparazioni</a><a href="#video">Video</a><a href="#stato-riparazione">Stato riparazione</a><a href="#perche">Perché noi</a><a href="#contatti">Contatti</a>
       </nav>
       <a class="nav-cta" href="tel:+393272734276">Chiama ora <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></a>
       <button class="menu-toggle" type="button" aria-label="Apri menu" aria-expanded="false" aria-controls="primary-navigation"><svg class="icon menu-open-icon" aria-hidden="true"><use href="#icon-menu" /></svg><svg class="icon menu-close-icon" aria-hidden="true"><use href="#icon-close" /></svg></button>
@@ -192,6 +201,27 @@ html.ct-noanim .reveal,html.ct-noanim [data-reveal]{opacity:1!important;transfor
         </div>
       </section>
 
+      <section class="section-wrap" id="video" style="padding:10px 0 96px">
+        <div class="section-intro"><div><div class="eyebrow"><i></i> Come lavoriamo</div><h2>Dentro una <em>riparazione</em></h2></div><p>Cosa succede quando apriamo un dispositivo: cosa viene rimosso, cosa viene sostituito, perché il risultato dura.</p></div>
+        <div class="vid-grid">
+          <figure class="vid-card">
+            <video poster="/video/display.jpg" preload="none" muted loop playsinline controls aria-label="Animazione: sostituzione del display di uno smartphone">
+              <source src="/video/display.mp4" type="video/mp4" />
+              Il tuo browser non supporta il video.
+            </video>
+            <figcaption><strong>Sostituzione display</strong><span>Il vetro rotto viene sollevato via, il nuovo pannello allineato e riportato in piano.</span></figcaption>
+          </figure>
+          <figure class="vid-card">
+            <video poster="/video/batteria.jpg" preload="none" muted loop playsinline controls aria-label="Animazione: sostituzione della batteria di un portatile">
+              <source src="/video/batteria.mp4" type="video/mp4" />
+              Il tuo browser non supporta il video.
+            </video>
+            <figcaption><strong>Sostituzione batteria</strong><span>Il connettore viene staccato, la cella esausta rimossa e quella nuova rialloggiata.</span></figcaption>
+          </figure>
+        </div>
+        <p class="vid-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>Animazioni illustrative create per il sito: mostrano il tipo di intervento, non il nostro laboratorio.</p>
+      </section>
+
       <section class="why section-wrap reveal" id="perche" data-reveal="right"><div class="why-visual" aria-hidden="true"><span class="plus">+</span><div class="visual-grid"></div><div class="circle-copy">CORE<br /><strong>TECH</strong></div><div class="mini-card">BUILT<br />TO LAST</div><span class="visual-caption">BRE • 2026</span></div><div class="why-copy"><div class="eyebrow"><i></i> Il nostro modo</div><h2>Non solo una<br /><em>riparazione.</em></h2><p>Ti spieghiamo cosa succede, quanto costa e quanto tempo serve. Niente sorprese, niente tecnicismi inutili.</p><div class="values"><div class="value-row"><b aria-hidden="true"><span>01</span><svg class="value-icon transparency-icon"><use href="#icon-eye" /></svg></b><span><strong>Trasparenza</strong><small>Prima capisci, poi decidi.</small></span></div><div class="value-row"><b aria-hidden="true"><span>02</span><svg class="value-icon precision-icon"><use href="#icon-target" /></svg></b><span><strong>Precisione</strong><small>Il lavoro fatto bene, sempre.</small></span></div><div class="value-row"><b aria-hidden="true"><span>03</span><svg class="value-icon speed-icon"><use href="#icon-zap" /></svg></b><span><strong>Velocità</strong><small>Ti aggiorniamo con tempi chiari.</small></span></div></div></div></section>
 
       <section class="contact section-wrap reveal" id="contatti" data-reveal="up"><div class="contact-card"><div class="contact-left"><div class="contact-intro"><div class="eyebrow light"><i></i> Passa a trovarci</div><h2>La tua prossima<br /><em>riparazione inizia qui.</em></h2><p>Chiamaci, scrivici su WhatsApp, passa in negozio oppure lasciaci un messaggio: ti ricontattiamo il prima possibile.</p><div class="contact-actions">
@@ -225,7 +255,7 @@ html.ct-noanim .reveal,html.ct-noanim [data-reveal]{opacity:1!important;transfor
     <footer>
       <a class="brand" href="#home"><span class="brand-mark">C</span><span>CORE<span>TECH</span></span></a>
       <p>Technology, fatta bene.</p>
-      <nav class="footer-nav" aria-label="Link footer"><a href="/riparazioni/">Riparazioni</a><a href="#stato-riparazione">Riparazione</a><a href="#contatti">Contatti</a></nav>
+      <nav class="footer-nav" aria-label="Link footer"><a href="/riparazioni/">Riparazioni</a><a href="#video">Video</a><a href="#stato-riparazione">Riparazione</a><a href="#contatti">Contatti</a></nav>
       <span class="footer-legal">P.IVA 01939010334</span>
       <span>© 2026 CORE TECH</span>
     </footer>
