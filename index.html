@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" data-build="20261210a">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -69,7 +69,16 @@
       "areaServed": "Brescia e provincia"
     }
     </script>
-  </head>
+  <script>
+/* aggiornamento automatico: se sul server c'è una build più nuova, ricarica una volta */
+(function(){try{
+  var B=document.documentElement.getAttribute('data-build'); if(!B) return;
+  var k='ctbuild_'+B; if(sessionStorage.getItem(k)) return;
+  fetch('/build.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+  .then(function(j){ if(j&&j.build&&j.build!==B){ sessionStorage.setItem(k,'1'); location.reload(); } }).catch(function(){});
+}catch(e){}})();
+</script>
+</head>
   <body>
     <a class="skip-link" href="#home">Salta al contenuto</a>
     <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
