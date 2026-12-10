@@ -1,8 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /admin.html
 Disallow: /anteprima
-
-Sitemap: https://coretechbrescia.it/sitemap.xml
 Disallow: /soci
 Disallow: /area-cliente
+
+Sitemap: https://coretechbrescia.it/sitemap.xml
