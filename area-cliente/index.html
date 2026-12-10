@@ -273,6 +273,10 @@
     var code = $('code').value.trim();
 
     if (mode === 'code') {
+      if (/^CT-?\d{1,5}$/i.test(sc.replace(/\s/g, ''))) {
+        msg($('login-msg'), 'CT-0001 è il numero della tessera, non il codice di accesso. Il codice è quello a 8 caratteri, tipo CT-7K4P-9M2X.', 'err');
+        return;
+      }
       if (sc.replace(/[^A-Za-z0-9]/g, '').length < 8) {
         msg($('login-msg'), 'Il codice socio ha 8 caratteri, del tipo CT-7K4P-9M2X.', 'err');
         return;
