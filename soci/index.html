@@ -57,7 +57,9 @@
   .modal{position:fixed;inset:0;background:rgba(4,8,13,.82);z-index:60;display:grid;place-items:center;padding:22px;overflow:auto}
   .modal[hidden]{display:none}
   .sheet{background:#f7f7f4;border-radius:14px;padding:20px;max-width:940px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-  .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#14181e;margin:0 0 14px;font-size:14px}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#14181e;margin:0 0 8px;font-size:14px}
+  .sheet-sub{margin:0 0 14px;font-size:12.5px;color:#5f6672}
+  .sheet-sub b{font-family:'Space Grotesk',monospace;letter-spacing:.04em;color:#14181e}
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .cards canvas{width:100%;height:auto;border-radius:8px;display:block;background:#e9e9e4}
   .sheet .mini{background:#e8e9e3;border-color:#d5d6ce;color:#14181e}
@@ -134,6 +136,7 @@
       <strong>Tessera socio <span id="cardwho" style="color:#8fa2b8;font-weight:400"></span></strong>
       <button class="mini" id="cardclose" type="button">Chiudi</button>
     </div>
+    <p class="sheet-sub">Codice attuale: <b id="cardcode">—</b> · se lo cambi, questa anteprima si aggiorna e la tessera va ristampata.</p>
     <div class="cards">
       <canvas id="cf" width="1011" height="638"></canvas>
       <canvas id="cr" width="1011" height="638"></canvas>
@@ -261,7 +264,18 @@
       if (!confirm('Generare un nuovo codice? Il precedente smette di funzionare subito.')) return;
       ev.target.disabled = true;
       call({ action: 'rotate-code', token: token, memberId: id })
-        .then(function (d) { toast('Nuovo codice: ' + d.code); return load(); })
+        .then(function (d) {
+          var i;
+          for (i = 0; i < list.length; i++) if (list[i].id === id) list[i].code = d.code;
+          render();
+          if (!$('cardmodal').hidden && cardMember && cardMember.id === id) {
+            cardMember.code = d.code;
+            $('cardcode').textContent = d.code;
+            if (window.drawTessera) window.drawTessera($('cf'), $('cr'), cardMember);
+          }
+          toast('Nuovo codice: ' + d.code + ' · ristampa la tessera');
+          return load().catch(function () {});
+        })
         .catch(function (e) { toast(e.message || 'Errore'); ev.target.disabled = false; });
     }
   });
@@ -284,6 +298,7 @@
       er.hidden = false; er.textContent = 'Errore nel disegno della tessera: ' + e.message;
     }
     $('cardwho').textContent = '· ' + (m.name || '') + ' · ' + m.memberNo;
+    $('cardcode').textContent = m.code;
     $('cardmodal').hidden = false;
   }
 
