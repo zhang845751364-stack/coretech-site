@@ -4,3 +4,5 @@ Disallow: /admin
 Disallow: /anteprima
 
 Sitemap: https://coretechbrescia.it/sitemap.xml
+Disallow: /soci
+Disallow: /area-cliente
