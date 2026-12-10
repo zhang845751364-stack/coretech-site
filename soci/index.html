@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Codici soci — CORE TECH (riservato)</title>
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#0c1016;--panel:#121a24;--line:#22303f;--txt:#e7eef8;--dim:#8fa2b8;--acc:#5b9dff;--ok:#39c07a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--txt);font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 24px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font:700 16px 'Space Grotesk',sans-serif;letter-spacing:-.5px}
+  .mark{display:grid;place-items:center;background:#1b2836;color:#7fb2ff;font:700 13px 'Space Grotesk',sans-serif;width:27px;height:27px;border-radius:7px;transform:rotate(-8deg)}
+  .bar .links{display:flex;gap:16px;font-size:12.5px;color:var(--dim)}
+  .bar .links a:hover{color:#fff}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 24px 80px}
+  h1{font:600 30px/1.1 'Space Grotesk',sans-serif;letter-spacing:-1.2px;margin:0 0 8px}
+  h1 em{font-style:normal;color:var(--acc)}
+  .lead{color:var(--dim);font-size:14px;line-height:1.65;max-width:640px;margin:0 0 22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
+  input[type=password],input[type=search]{width:100%;padding:13px 14px;background:#0a0f15;border:1px solid var(--line);border-radius:8px;color:#fff;font:14px 'DM Sans',sans-serif}
+  input:focus{outline:none;border-color:var(--acc)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:8px;border:0;cursor:pointer;font:700 13px 'DM Sans',sans-serif}
+  .btn.pri{background:var(--acc);color:#04121f}
+  .btn.ghost{background:#1b2836;color:var(--txt)}
+  .btn.wa{background:#1faa54;color:#fff}
+  .btn:disabled{opacity:.55;cursor:progress}
+  .row{display:flex;gap:10px;align-items:center}
+  .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 16px}
+  .count{font-size:12.5px;color:var(--dim)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead th{text-align:left;font:700 10.5px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:0 10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody td{padding:13px 10px;border-bottom:1px solid #1a2431;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  .who{font-weight:700}
+  .who small{display:block;font-weight:400;color:var(--dim);font-size:11.5px;margin-top:3px}
+  .code{font:600 14px 'Space Grotesk',monospace;letter-spacing:.06em;color:#9cc4ff;background:#0a1420;border:1px solid #1f3247;border-radius:7px;padding:6px 9px;display:inline-block}
+  .num{font-variant-numeric:tabular-nums}
+  .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .mini{padding:8px 11px;font-size:11.5px;border-radius:7px;border:1px solid var(--line);background:#16212d;color:var(--txt);cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700}
+  .mini:hover{border-color:#365072}
+  .mini.wa{background:#12301f;border-color:#1d4a30;color:#9fe4bb}
+  .hint{background:#0e1620;border:1px dashed #243545;border-radius:10px;padding:16px 18px;margin:22px 0 0;font-size:13px;line-height:1.7;color:#a8bacd}
+  .hint b{color:#fff}
+  .hint ol{margin:10px 0 0;padding-left:20px}
+  .hint li{margin:0 0 6px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#1f2c3a;color:#fff;padding:11px 18px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:.25s}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .err{color:#ff9b8e;font-size:13px;margin:12px 0 0}
+  .empty{padding:26px;text-align:center;color:var(--dim);font-size:13.5px}
+  @media (max-width:720px){
+    table thead{display:none}
+    tbody tr{display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 12px}
+    tbody td{display:flex;justify-content:space-between;gap:12px;border:0;padding:8px 0}
+    tbody td::before{content:attr(data-l);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);font-weight:700}
+    .acts{justify-content:flex-end}
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="brand" href="/"><span class="mark">C</span><span>CORE TECH</span></a>
+  <div class="links"><a href="/admin/">Chat</a><a href="/area-cliente/">Area cliente</a><a href="/">Sito</a></div>
+</div>
+
+<div class="wrap">
+  <h1>Codici <em>soci</em></h1>
+  <p class="lead">Un codice per ogni socio, generato dal sistema e salvato solo qui. Non finisce sulle ricevute né da nessun'altra parte: lo comunichi tu, a voce o su WhatsApp.</p>
+
+  <div class="card" id="gate">
+    <label for="pwd">Password negozio</label>
+    <div class="row" style="max-width:420px">
+      <input id="pwd" type="password" autocomplete="current-password" placeholder="••••••••" />
+      <button class="btn pri" id="enter" type="button">Entra</button>
+    </div>
+    <p class="err" id="gate-err" hidden></p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Cerca nome, telefono o codice…" style="max-width:320px" />
+      <span class="count" id="count"></span>
+    </div>
+    <div class="card" style="padding:6px 14px">
+      <table>
+        <thead><tr><th>Socio</th><th>Codice</th><th>Punti</th><th>Saldo</th><th>Interventi</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>Nessun socio trovato.</div>
+    </div>
+
+    <div class="hint">
+      <b>Come funziona</b>
+      <ol>
+        <li>Il codice è tipo <b>CT-7K4P-9M2X</b>. Serve al cliente per entrare in <b>coretechbrescia.it/area-cliente</b> e vedere interventi, saldo e punti.</li>
+        <li>Comunicalo tu: a voce in negozio, oppure con il pulsante WhatsApp qui accanto (parte già scritto).</li>
+        <li>Non stamparlo sulla ricevuta e non metterlo in nessun documento: chi ha il codice vede l'area di quel socio.</li>
+        <li>Se un codice è stato condiviso per errore, premi <b>Nuovo codice</b>: il vecchio smette subito di funzionare.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://gnnjsfaxppqewvndvzkh.supabase.co/functions/v1/cliente-area';
+  var TK = 'ct_soci_token';
+  var $ = function (id) { return document.getElementById(id); };
+  var list = [];
+  var token = sessionStorage.getItem(TK) || '';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(t) {
+    var el = $('toast'); el.textContent = t; el.classList.add('on');
+    clearTimeout(el._h); el._h = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+  function call(body) {
+    return fetch(API, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), cache: 'no-store'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.message || 'Errore'); e.code = j.error; throw e; }
+        return j;
+      });
+    });
+  }
+  function eur(n) { return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(Number(n || 0)); }
+  function waPhone(p) {
+    var d = String(p || '').replace(/\D/g, '');
+    if (d.indexOf('39') === 0 && d.length > 10) return d;
+    return '39' + d.replace(/^0+/, '');
+  }
+  function waText(m) {
+    return 'Ciao ' + (m.name || '') + ', ecco il tuo codice socio CORE TECH: ' + m.code + '\n\n' +
+      "Ti serve per l'area cliente su coretechbrescia.it/area-cliente: lì vedi i tuoi interventi, il saldo e i punti.\n" +
+      'Tienilo per te, funziona come una chiave.';
+  }
+
+  function render() {
+    var q = $('q').value.trim().toLowerCase();
+    var rows = list.filter(function (m) {
+      if (!q) return true;
+      return (m.name + ' ' + m.phone + ' ' + m.code + ' ' + m.memberNo).toLowerCase().indexOf(q) >= 0;
+    });
+    $('count').textContent = rows.length + ' soci · ' + list.length + ' in archivio';
+    $('empty').hidden = rows.length > 0;
+    $('rows').innerHTML = rows.map(function (m) {
+      return '<tr>'
+        + '<td data-l="Socio"><span class="who">' + esc(m.name || '—') + '<small>' + esc(m.memberNo || '') + (m.phone ? ' · ' + esc(m.phone) : '') + '</small></span></td>'
+        + '<td data-l="Codice"><span class="code">' + esc(m.code) + '</span></td>'
+        + '<td data-l="Punti" class="num">' + Number(m.points || 0) + '</td>'
+        + '<td data-l="Saldo" class="num">' + eur(m.balance) + '</td>'
+        + '<td data-l="Interventi" class="num">' + Number(m.repairs || 0) + '</td>'
+        + '<td data-l="Azioni"><span class="acts">'
+        + '<button class="mini" data-copy="' + esc(m.code) + '">Copia</button>'
+        + (m.phone ? '<a class="mini wa" target="_blank" rel="noopener" href="https://wa.me/' + waPhone(m.phone) + '?text=' + encodeURIComponent(waText(m)) + '">WhatsApp</a>' : '')
+        + '<button class="mini" data-rotate="' + esc(m.id) + '">Nuovo codice</button>'
+        + '</span></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  function load() {
+    return call({ action: 'members', token: token }).then(function (d) {
+      list = d.members || [];
+      $('gate').hidden = true;
+      $('app').hidden = false;
+      render();
+    }).catch(function (e) {
+      sessionStorage.removeItem(TK); token = '';
+      $('app').hidden = true; $('gate').hidden = false;
+      if (e.code === 'auth') { $('gate-err').hidden = false; $('gate-err').textContent = 'Sessione scaduta, rientra con la password.'; }
+      else throw e;
+    });
+  }
+
+  $('enter').addEventListener('click', function () {
+    var pwd = $('pwd').value;
+    if (!pwd) return;
+    $('gate-err').hidden = true;
+    var b = $('enter'); b.disabled = true; b.textContent = 'Verifico…';
+    call({ action: 'admin-login', password: pwd }).then(function (d) {
+      token = d.token; sessionStorage.setItem(TK, token);
+      $('pwd').value = '';
+      return load();
+    }).catch(function (e) {
+      $('gate-err').hidden = false;
+      $('gate-err').textContent = e.message || 'Password errata.';
+    }).then(function () { b.disabled = false; b.textContent = 'Entra'; });
+  });
+  $('pwd').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('enter').click(); });
+  $('q').addEventListener('input', render);
+
+  $('rows').addEventListener('click', function (ev) {
+    var cp = ev.target.getAttribute('data-copy');
+    if (cp) {
+      navigator.clipboard.writeText(cp).then(function () { toast('Codice copiato'); }).catch(function () { toast(cp); });
+      return;
+    }
+    var id = ev.target.getAttribute('data-rotate');
+    if (id) {
+      if (!confirm('Generare un nuovo codice? Il precedente smette di funzionare subito.')) return;
+      ev.target.disabled = true;
+      call({ action: 'rotate-code', token: token, memberId: id })
+        .then(function (d) { toast('Nuovo codice: ' + d.code); return load(); })
+        .catch(function (e) { toast(e.message || 'Errore'); ev.target.disabled = false; });
+    }
+  });
+
+  if (token) load().catch(function () {});
+})();
+</script>
+</body>
+</html>
