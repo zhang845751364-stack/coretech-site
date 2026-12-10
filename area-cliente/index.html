@@ -314,6 +314,15 @@
       .then(render)
       .catch(function () { localStorage.removeItem(KEY); showLogin(''); });
   }
+
+  // QR della tessera: /area-cliente/#c=CT-XXXX-XXXX precompila il codice
+  var mh = (location.hash || '').match(/[#&]c=([A-Za-z0-9-]+)/);
+  if (mh && !saved) {
+    setMode('code');
+    $('socio-code').value = decodeURIComponent(mh[1]);
+    history.replaceState(null, '', location.pathname);
+    setTimeout(function () { $('login-btn').focus(); }, 60);
+  }
 })();
 </script>
 </body>
