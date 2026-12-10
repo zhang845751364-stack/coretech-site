@@ -797,7 +797,14 @@ ${openState().open ? 'In questo momento siamo **aperti**: puoi passare.' : 'In q
     return digits.replace(/\D/g, '').length >= 6 || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value);
   }
 
-  const NOT_A_NAME = /^(whats ?app|telegram|instagram|facebook|e-?mail|mail|telefono|numero|cellulare|sms|chat|ok|okay|va bene|si|sì|no|non lo so|boh)$/i;
+  const NOT_A_NAME = new RegExp(
+    '^(' + [
+      'whats ?app','telegram','instagram','facebook','e-?mail','mail','telefono','numero','cellulare','sms','chat',
+      'ok','okay','va bene','si','sì','no','non lo so','boh',
+      'ciao','salve','buongiorno','buonasera','buon pomeriggio','grazie','prego','scusa','scusi',
+      'brescia','milano','bergamo','verona','como','mantova','monza','cremona','parma','modena','trento','venezia','torino','roma','italia','italy','lombardia',
+      'via','piazza','corso','viale','provincia','centro','negozio'
+    ].join('|') + ')$','i');
   const NAME_QUESTION = /(come ti chiami|chi sei|sei un bot|sei una persona|sei un robot|cosa sei|parlo con|siete aperti|che ore)/i;
   const QUESTION_WORD = /(^|\s)(come|chi|cosa|che|quando|dove|perché|perche|quanto|quale|quali|posso|vorrei|serve|avete|fate|prezzo|costo|orari)(\s|$)/i;
 
@@ -1034,7 +1041,12 @@ ${openState().open ? 'In questo momento siamo **aperti**: puoi passare.' : 'In q
         await botSay('Va bene, annullato. Come posso aiutarti?', { chips: CHIPS_MAIN, intent: 'cancel' });
         return;
       }
-      if (step === 'repair_no') {
+      // Il cliente scrive in un'altra lingua o fa una domanda: esco dal flusso e rispondo davvero.
+      const asksQuestion = /[?？]\s*$/.test(text) || QUESTION_WORD.test(normalise(text));
+      if (NON_LATIN.test(text) || (step === 'lead_name' && asksQuestion)) {
+        state.flow = { step: null, data: {} };
+        saveState();
+      } else if (step === 'repair_no') {
         const compact = text.replace(/\s/g, '');
         // Tratto il messaggio come numero di pratica solo se ci somiglia davvero.
         // Altrimenti esco dal flusso e rispondo alla domanda vera del cliente.
