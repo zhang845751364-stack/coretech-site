@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-build="20261210e">
+<html lang="it" data-build="20261210f">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -84,6 +84,13 @@
   .guide-card strong{display:block;font:600 17px 'Space Grotesk',sans-serif;color:#fff;letter-spacing:-.4px;margin-bottom:8px}
   .guide-card span{display:block;color:#9aa9bd;font-size:12.5px;line-height:1.55}
   .guide-card i{display:inline-block;margin-top:14px;font-style:normal;font-size:12px;font-weight:700;color:#70a7ff}
+</style>
+<script>
+/* Se lo script principale non parte (rete lenta, errore CDN), mostra comunque i contenuti */
+setTimeout(function(){ try{ if(!window.__ctAppReady){ document.documentElement.classList.add('ct-noanim'); } }catch(e){} }, 2000);
+</script>
+<style>
+html.ct-noanim .reveal,html.ct-noanim [data-reveal]{opacity:1!important;transform:none!important;animation:none!important;filter:none!important}
 </style>
 </head>
   <body>
