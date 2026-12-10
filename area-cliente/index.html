@@ -100,7 +100,7 @@
       <div class="field">
         <label for="socio-code">Codice socio</label>
         <input id="socio-code" type="text" autocomplete="off" spellcheck="false" placeholder="CT-7K4P-9M2X" style="letter-spacing:.08em;text-transform:uppercase" />
-        <small>8 caratteri, del tipo CT-7K4P-9M2X. Non è il numero della tessera.</small>
+        <small>È il numero stampato sulla tessera socio: 8 caratteri, del tipo CT-7K4P-9M2X.</small>
       </div>
       <button class="btn primary btn-full" type="submit" id="login-btn">Entra</button>
       <div id="login-msg" class="msg" role="alert" hidden></div>
@@ -275,12 +275,8 @@
   $('login-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var sc = $('socio-code').value.trim();
-    if (/^CT-?\d{1,5}$/i.test(sc.replace(/\s/g, ''))) {
-      msg($('login-msg'), 'Questo è il numero della tessera: per entrare serve il codice socio a 8 caratteri, tipo CT-7K4P-9M2X.', 'err');
-      return;
-    }
     if (sc.replace(/[^A-Za-z0-9]/g, '').length < 8) {
-      msg($('login-msg'), 'Il codice socio ha 8 caratteri, del tipo CT-7K4P-9M2X.', 'err');
+      msg($('login-msg'), 'Il codice socio ha 8 caratteri: è il numero stampato sulla tessera, tipo CT-7K4P-9M2X.', 'err');
       return;
     }
     var btn = $('login-btn');
