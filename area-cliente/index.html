@@ -206,7 +206,6 @@
     $('who').textContent = (p.name || 'Cliente');
     if (p.level) { var lv = $('level'); lv.hidden = false; lv.textContent = p.level; }
     var bits = [];
-    if (p.memberNo) bits.push('Tessera ' + p.memberNo);
     if (p.since) bits.push('Socio da ' + p.since.split('-').reverse().join('/'));
     bits.push(d.count + (d.count === 1 ? ' intervento' : ' interventi'));
     $('meta-line').textContent = bits.join(' · ');
