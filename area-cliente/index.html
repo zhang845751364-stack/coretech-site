@@ -29,6 +29,9 @@
   .btn-full{width:100%;justify-content:center;padding:15px 20px;margin-top:6px;border:0;cursor:pointer;font-family:'DM Sans',sans-serif}
   .btn-full[disabled]{opacity:.6;cursor:progress}
   .msg{margin:14px 0 0;font-size:13.5px;line-height:1.6;border-radius:8px;padding:11px 13px}
+  .tabs{display:flex;gap:6px;background:#f2f3ef;border-radius:9px;padding:5px;margin:0 0 18px}
+  .tabs .tab{flex:1;border:0;background:none;padding:10px 8px;border-radius:7px;font:700 12.5px 'DM Sans',sans-serif;color:#71746d;cursor:pointer}
+  .tabs .tab.on{background:#fff;color:#121315;box-shadow:0 1px 3px rgba(18,19,21,.10)}
   .msg.err{background:#fdeceb;color:#8c2b22}
   .msg.ok{background:#eaf6ee;color:#1c6b3a}
   .hello{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 20px}
@@ -85,16 +88,29 @@
 
   <section class="panel" id="login-panel" style="margin-top:28px">
     <h2>Accedi</h2>
-    <p class="sub">Niente password da ricordare: bastano i dati della tua ricevuta.</p>
+    <p class="sub">Con il codice socio che ti abbiamo dato in negozio. Se non ce l'hai, entra con la ricevuta.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab on" data-mode="code" role="tab" aria-selected="true">Codice socio</button>
+      <button type="button" class="tab" data-mode="receipt" role="tab" aria-selected="false">Numero ricevuta</button>
+    </div>
     <form id="login-form" novalidate>
-      <div class="field">
-        <label for="phone">Numero di telefono</label>
-        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="370 375 4392" required />
+      <div id="mode-code">
+        <div class="field">
+          <label for="socio-code">Codice socio</label>
+          <input id="socio-code" type="text" autocomplete="off" spellcheck="false" placeholder="CT-7K4P-9M2X" style="letter-spacing:.08em;text-transform:uppercase" />
+          <small>Te lo comunichiamo in negozio o su WhatsApp. Non è stampato su nessun documento.</small>
+        </div>
       </div>
-      <div class="field">
-        <label for="code">Numero ricevuta</label>
-        <input id="code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="R36834147" required />
-        <small>È il codice stampato in alto sulla ricevuta di consegna (es. R36834147).</small>
+      <div id="mode-receipt" hidden>
+        <div class="field">
+          <label for="phone">Numero di telefono</label>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="370 375 4392" />
+        </div>
+        <div class="field">
+          <label for="code">Numero ricevuta</label>
+          <input id="code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="R36834147" />
+          <small>È il codice stampato in alto sulla ricevuta di consegna (es. R36834147).</small>
+        </div>
       </div>
       <button class="btn primary btn-full" type="submit" id="login-btn">Entra</button>
       <div id="login-msg" class="msg" role="alert" hidden></div>
@@ -234,18 +250,47 @@
     if (text) msg($('login-msg'), text, 'err'); else msg($('login-msg'), '');
   }
 
+  var mode = 'code';
+  function setMode(next) {
+    mode = next;
+    document.querySelectorAll('.tab').forEach(function (t) {
+      var on = t.getAttribute('data-mode') === next;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    $('mode-code').hidden = next !== 'code';
+    $('mode-receipt').hidden = next !== 'receipt';
+    msg($('login-msg'), '');
+  }
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () { setMode(t.getAttribute('data-mode')); });
+  });
+
   $('login-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
+    var payload = null;
+    var sc = $('socio-code').value.trim();
     var phone = $('phone').value.trim();
     var code = $('code').value.trim();
-    if (phone.replace(/\D/g, '').length < 8 || code.length < 4) {
-      msg($('login-msg'), 'Controlla numero di telefono e codice ricevuta.', 'err');
-      return;
+
+    if (mode === 'code') {
+      if (sc.replace(/[^A-Za-z0-9]/g, '').length < 8) {
+        msg($('login-msg'), 'Il codice socio ha 8 caratteri, del tipo CT-7K4P-9M2X.', 'err');
+        return;
+      }
+      payload = { action: 'login-code', code: sc };
+    } else {
+      if (phone.replace(/\D/g, '').length < 8 || code.length < 4) {
+        msg($('login-msg'), 'Controlla numero di telefono e codice ricevuta.', 'err');
+        return;
+      }
+      payload = { action: 'login', phone: phone, code: code };
     }
+
     var btn = $('login-btn');
     btn.disabled = true; btn.textContent = 'Verifico…';
     msg($('login-msg'), '');
-    call({ action: 'login', phone: phone, code: code })
+    call(payload)
       .then(function (d) {
         if (d.token) localStorage.setItem(KEY, d.token);
         render(d);
@@ -259,7 +304,8 @@
 
   $('logout').addEventListener('click', function () {
     localStorage.removeItem(KEY);
-    $('phone').value = ''; $('code').value = '';
+    $('phone').value = ''; $('code').value = ''; $('socio-code').value = '';
+    setMode('code');
     showLogin('');
   });
 
