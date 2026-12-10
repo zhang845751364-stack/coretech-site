@@ -325,3 +325,5 @@ leadForm?.addEventListener('submit', async (event) => {
   // eslint-disable-next-line no-console
   console.log('Lead payload:', payload);
 });
+
+window.__ctAppReady = 1;
