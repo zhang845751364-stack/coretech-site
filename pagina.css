@@ -88,3 +88,6 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:26px 6vw;display
   .fab{padding:15px;border-radius:50%}
   body{padding-bottom:76px}
 }
+
+a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid #4387ee;outline-offset:3px;border-radius:6px}
+details summary:focus-visible{outline-offset:2px}
