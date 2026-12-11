@@ -6,9 +6,7 @@
 <meta name="robots" content="noindex, nofollow" />
 <title>Codici soci — CORE TECH (riservato)</title>
 <link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="/fonts/fonts.css" rel="stylesheet" />
 <style>
   :root{--ink:#0c1016;--panel:#121a24;--line:#22303f;--txt:#e7eef8;--dim:#8fa2b8;--acc:#5b9dff;--ok:#39c07a}
   *{box-sizing:border-box}
@@ -60,29 +58,20 @@
   .sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#14181e;margin:0 0 8px;font-size:14px}
   .sheet-sub{margin:0 0 14px;font-size:12.5px;color:#5f6672}
   .sheet-sub b{font-family:'Space Grotesk',monospace;letter-spacing:.04em;color:#14181e}
-  .stage{perspective:1700px;touch-action:none;cursor:grab;display:grid;place-items:center;padding:16px 0 10px;user-select:none}
-  .stage.drag{cursor:grabbing}
-  .card3d{position:relative;width:min(100%,640px);aspect-ratio:1011/638;transform-style:preserve-3d;
-    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .75s cubic-bezier(.2,.8,.2,1)}
-  .stage.drag .card3d{transition:none}
-  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;overflow:hidden;
-    box-shadow:0 18px 40px rgba(10,16,24,.35),0 2px 0 rgba(255,255,255,.06) inset;background:#0c1016}
-  .face canvas{width:100%;height:100%;display:block}
-  .face.back{transform:rotateY(180deg)}
-  .viewer{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 14px;font-size:12.5px;color:#5f6672}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cards canvas{width:100%;height:auto;border-radius:8px;display:block;background:#e9e9e4}
   .sheet .mini{background:#e8e9e3;border-color:#d5d6ce;color:#14181e}
   .sheet .mini:hover{border-color:#b9bbb1}
+  @media (max-width:720px){ .cards{grid-template-columns:1fr} }
   @media print{
     .bar,.wrap,.toast{display:none!important}
     body{background:#fff}
     .modal{position:static;background:#fff;padding:0;display:block}
     .sheet{box-shadow:none;padding:0;max-width:none;background:#fff}
-    .sheet-h,.sheet-sub,.acts,.err,.viewer{display:none!important}
-    .stage{perspective:none;display:block;padding:0}
-    .card3d{width:85.6mm;height:54mm;aspect-ratio:auto;transform:none!important;transition:none}
-    .face{position:static;backface-visibility:visible;-webkit-backface-visibility:visible;transform:none!important;
-      width:85.6mm;height:54mm;margin:0 0 4mm;border-radius:2mm;box-shadow:none;overflow:hidden}
-    .face canvas{width:85.6mm;height:54mm}
+    .sheet-h,.acts,.err{display:none!important}
+    .cards{display:block}
+    .cards img{width:85.6mm;height:54mm;object-fit:cover;margin:0 0 4mm;border-radius:2mm}
+    .cards canvas{width:85.6mm;height:54mm;margin:0 0 4mm;border-radius:2mm}
     @page{size:A4;margin:12mm}
   }
   .empty{padding:26px;text-align:center;color:var(--dim);font-size:13.5px}
@@ -146,15 +135,9 @@
       <button class="mini" id="cardclose" type="button">Chiudi</button>
     </div>
     <p class="sheet-sub">Codice attuale: <b id="cardcode">—</b> · se lo cambi, questa anteprima si aggiorna e la tessera va ristampata.</p>
-    <div class="stage" id="stage">
-      <div class="card3d" id="card3d">
-        <div class="face front"><canvas id="cf" width="1011" height="638"></canvas></div>
-        <div class="face back"><canvas id="cr" width="1011" height="638"></canvas></div>
-      </div>
-    </div>
-    <div class="viewer">
-      <button class="mini" id="cardflip" type="button">Gira la tessera</button>
-      <span>Trascina per ruotarla</span>
+    <div class="cards">
+      <canvas id="cf" width="1011" height="638"></canvas>
+      <canvas id="cr" width="1011" height="638"></canvas>
     </div>
     <div class="acts" style="margin-top:16px">
       <button class="mini" id="cardprint" type="button">Stampa</button>
@@ -205,10 +188,9 @@
     return '39' + d.replace(/^0+/, '');
   }
   function waText(m) {
-    return 'Ciao ' + (m.name || '') + ', ecco la tua tessera socio CORE TECH: ' + m.code + '\n\n' +
-      'Qui la vedi in 3D e puoi girarla: https://coretechbrescia.it/tessera/?c=' + encodeURIComponent(m.code) + '\n' +
+    return 'Ciao ' + (m.name || '') + ', ecco il tuo codice socio CORE TECH: ' + m.code + '\n\n' +
       "Ti serve per l'area cliente su coretechbrescia.it/area-cliente: lì vedi i tuoi interventi, il saldo e i punti.\n" +
-      'Tienila per te, funziona come una chiave.';
+      'Tienilo per te, funziona come una chiave.';
   }
 
   function render() {
@@ -229,7 +211,6 @@
         + '<td data-l="Azioni"><span class="acts">'
         + '<button class="mini" data-card="' + esc(m.memberNo) + '">Tessera</button>'
         + '<button class="mini" data-copy="' + esc(m.code) + '">Copia</button>'
-        + '<button class="mini" data-link="' + esc(m.code) + '">Link 3D</button>'
         + (m.phone ? '<a class="mini wa" target="_blank" rel="noopener" href="https://wa.me/' + waPhone(m.phone) + '?text=' + encodeURIComponent(waText(m)) + '">WhatsApp</a>' : '')
         + '<button class="mini" data-rotate="' + esc(m.id) + '">Nuovo codice</button>'
         + '</span></td>'
@@ -271,13 +252,6 @@
   $('rows').addEventListener('click', function (ev) {
     var cd = ev.target.getAttribute('data-card');
     if (cd) { openCard(cd); return; }
-    var ck = ev.target.getAttribute('data-link');
-    if (ck) {
-      var url = 'https://coretechbrescia.it/tessera/?c=' + encodeURIComponent(ck);
-      navigator.clipboard.writeText(url).then(function () { toast('Link copiato: aprilo dal telefono del cliente'); })
-        .catch(function () { toast(url); });
-      return;
-    }
     var cp = ev.target.getAttribute('data-copy');
     if (cp) {
       navigator.clipboard.writeText(cp).then(function () { toast('Codice copiato'); }).catch(function () { toast(cp); });
@@ -305,49 +279,6 @@
   });
 
   var cardMember = null;
-  var rot = { ry: -14, rx: 3 }, drag = null;
-
-  function applyRot() {
-    var el = $('card3d');
-    el.style.setProperty('--ry', rot.ry + 'deg');
-    el.style.setProperty('--rx', rot.rx + 'deg');
-  }
-  function snapRot() {
-    rot.ry = Math.round((rot.ry % 360) / 180) * 180;
-    rot.rx = 3;
-    applyRot();
-  }
-
-  (function bindStage() {
-    var st = $('stage');
-    st.addEventListener('pointerdown', function (e) {
-      if ($('cardmodal').hidden) return;
-      drag = { x: e.clientX, y: e.clientY, ry: rot.ry, rx: rot.rx };
-      st.classList.add('drag');
-      try { st.setPointerCapture(e.pointerId); } catch (_) {}
-    });
-    st.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      rot.ry = drag.ry + (e.clientX - drag.x) * 0.75;
-      rot.rx = Math.max(-26, Math.min(26, drag.rx - (e.clientY - drag.y) * 0.3));
-      applyRot();
-    });
-    function end() {
-      if (!drag) return;
-      drag = null;
-      st.classList.remove('drag');
-      snapRot();
-    }
-    st.addEventListener('pointerup', end);
-    st.addEventListener('pointercancel', end);
-    st.addEventListener('pointerleave', end);
-    $('cardflip').addEventListener('click', function () {
-      st.classList.remove('drag');
-      rot.ry = Math.round((rot.ry + 180) / 180) * 180;
-      rot.rx = 3;
-      applyRot();
-    });
-  })();
 
   function openCard(no) {
     var m = null;
@@ -364,7 +295,6 @@
     } catch (e) {
       er.hidden = false; er.textContent = 'Errore nel disegno della tessera: ' + e.message;
     }
-    rot.ry = -14; rot.rx = 3; applyRot();
     $('cardwho').textContent = '· ' + (m.name || '') + ' · ' + m.memberNo;
     $('cardcode').textContent = m.code;
     $('cardmodal').hidden = false;
@@ -390,5 +320,6 @@
   if (token) load().catch(function () {});
 })();
 </script>
+<p style="text-align:center;font-size:12px;color:#8a8f96;margin:26px 12px 8px">CORE TECH · Via Luigi Apollonio 15, 25128 Brescia · P.IVA 01939010334 · <a href="/privacy/" style="color:#8a8f96">Privacy</a> · <a href="/cookie/" style="color:#8a8f96">Cookie</a> · <a href="/termini/" style="color:#8a8f96">Termini</a></p>
 </body>
 </html>
