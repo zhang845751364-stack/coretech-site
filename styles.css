@@ -1506,3 +1506,154 @@ img, svg { max-width: 100%; }
 /* il bottone submit non deve mostrare il bordo di default del browser */
 .lead-form .button,
 .lead-form-actions .button { border: 0; }
+
+/* ==========================================================================
+   2026-12-12 · Homepage più corta su mobile
+   Solo schermi <=760px: hero più basso, servizi in righe compatte,
+   guide e video in strisce orizzontali, contatti compressi.
+   Il desktop resta identico.
+   ========================================================================== */
+@media (max-width: 760px) {
+  /* --- 1. hero --- */
+  main#home > .hero.section-wrap { padding: 34px 22px 22px; }
+  .hero h1 { margin-top: 16px; font-size: clamp(40px, 11vw, 52px); }
+  .hero-copy > p { margin-top: 12px; font-size: 14.5px; line-height: 1.55; }
+  .hero-actions { margin: 16px 0 12px; gap: 6px 16px; }
+  .hero-actions .button { min-height: 44px; padding: 12px 16px; }
+  .hero-actions .text-link { min-height: 34px; }
+  .hero-art { height: 246px; min-height: 246px; margin-top: 10px; }
+  .phone { width: clamp(126px, 35vw, 152px); }
+  .phone-screen { padding: 18px 14px; }
+  .phone-screen b { font-size: 22px; }
+  .glow { width: 60%; height: 60%; }
+  .tag-top { top: 3%; }
+  .tag-bottom { bottom: 1%; }
+  .floating-tag { min-height: 32px; padding: 6px 9px; font-size: 9.5px; }
+  .trust-row { margin-top: 4px; gap: 14px; }
+  .trust-divider { display: none; }
+
+  /* --- 2. ticker --- */
+  .ticker { min-height: 58px; padding-block: 6px; }
+  .ticker .ticker-items { gap: 6px 4px; }
+
+  /* --- 3. stato riparazione --- */
+  #stato-riparazione { padding-top: 42px; padding-bottom: 10px; }
+  #stato-riparazione .tracking-shell { padding: 24px 18px; gap: 16px; }
+  #stato-riparazione .tracking-copy h2 { margin: 12px 0 10px; font-size: clamp(30px, 8.4vw, 38px); }
+  #stato-riparazione .tracking-copy p { font-size: 12.5px; line-height: 1.55; }
+  #stato-riparazione .tracking-note { margin-top: 12px; font-size: 10.5px; }
+  #stato-riparazione .tracking-panel { padding: 14px; }
+  #stato-riparazione .tracking-form > small { font-size: 9.5px; }
+
+  /* --- 4. servizi: tre righe compatte --- */
+  .services { padding: 46px 22px 50px; }
+  .section-intro { margin-bottom: 20px; }
+  .section-intro h2, .why h2 { font-size: clamp(31px, 8.6vw, 40px); }
+  .section-intro > p { margin-top: 10px; font-size: 13px; line-height: 1.6; }
+  .service-grid { gap: 10px; }
+  .service-card,
+  .service-card.featured,
+  .service-card:not(.featured) {
+    min-height: 0; padding: 18px 20px; border-radius: 16px;
+  }
+  .service-card .service-visual,
+  .service-card.featured .service-visual { display: none; }
+  .service-card .card-icon { width: 32px; height: 32px; margin-bottom: 10px; border-radius: 10px; }
+  .service-card .card-number { top: 20px; right: 20px; }
+  .service-card.featured h3,
+  .service-card:not(.featured) h3 { margin: 0 0 5px; font-size: 21px; line-height: 1.12; max-width: 100%; }
+  .service-card p,
+  .service-card:not(.featured) p { margin: 0; max-width: 100%; font-size: 12.5px; line-height: 1.5; }
+  .service-card a { position: static; display: inline-block; margin-top: 10px; font-size: 11px; }
+
+  /* --- 5. guide: striscia orizzontale --- */
+  main#home #guide { padding: 4px 22px 46px !important; }
+  main#home #guide > div[style] {
+    display: flex !important; gap: 10px; overflow-x: auto; margin-inline: -22px;
+    padding: 2px 22px 8px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  }
+  main#home .guide-card { flex: 0 0 66%; max-width: 260px; scroll-snap-align: start; padding: 16px; }
+  main#home .guide-card strong { font-size: 15.5px; margin-bottom: 6px; }
+  main#home .guide-card span { font-size: 12px; }
+  main#home .guide-card i { margin-top: 10px; font-size: 11.5px; }
+
+  /* --- 6. video: striscia orizzontale --- */
+  main#home #video { padding: 0 22px 46px !important; }
+  main#home .vid-grid {
+    display: flex; gap: 10px; overflow-x: auto; margin-inline: -22px;
+    padding: 2px 22px 8px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  }
+  main#home .vid-card { flex: 0 0 78%; max-width: 320px; scroll-snap-align: start; }
+  main#home .vid-card figcaption { padding: 12px 14px 14px; }
+  main#home .vid-card strong { font-size: 14.5px; }
+  main#home .vid-card span { font-size: 11.5px; line-height: 1.5; }
+  main#home .vid-note { margin-top: 10px; font-size: 10.5px; }
+
+  /* --- 7. perché: via il blocco grafico, resta il testo --- */
+  .why { padding: 46px 22px 50px; }
+  .why-visual { display: none; }
+  .why-copy > p { margin: 12px 0 0; font-size: 13px; line-height: 1.6; }
+  .values { margin-top: 14px; }
+  .values > div { padding: 11px 2px; gap: 14px; }
+
+  /* --- 8. contatti --- */
+  .contact { padding: 0 22px 48px; }
+  .contact-card { padding: 24px 20px 26px; border-radius: 20px; }
+  .contact h2 { font-size: clamp(29px, 8.4vw, 38px); }
+  .contact p { margin-top: 10px; font-size: 13px; line-height: 1.6; }
+  .contact-actions { margin-top: 16px; gap: 8px; }
+  .contact-actions .contact-cta,
+  .contact-actions .contact-cta.whatsapp { min-height: 46px; }
+  .contact-actions .contact-cta.chat-trigger { display: none; }
+  .contact-details { margin-top: 16px; padding-top: 16px; gap: 10px; }
+  .contact-details a span { margin-bottom: 4px; font-size: 9.5px; }
+  .contact-details a strong { font-size: 15px; }
+  .opening-hours small { display: none; }
+  .lead-form { margin-top: 18px; padding: 16px 14px 18px; border-radius: 16px; }
+  .lead-form-head h3 { font-size: 19px; }
+  .lead-form-head p { margin-bottom: 12px; font-size: 12px; }
+  .lead-grid { gap: 10px; }
+  .lead-field { gap: 5px; }
+  .lead-field label { font-size: 11px; }
+  .lead-field textarea { min-height: 68px; }
+  .lead-form-note { display: none; }
+}
+  /* il riquadro in evidenza non deve più riservare spazio all'illustrazione */
+  .service-card.featured .card-icon { width: 32px; height: 32px; margin-bottom: 10px; }
+  .service-card.featured h3 { margin-top: 0; }
+
+/* --- contatti mobile: recapiti su due colonne, meno spazio verticale --- */
+@media (max-width: 760px) {
+  main#home .contact-details {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px;
+  }
+  main#home .contact-details > a,
+  main#home .contact-details .opening-hours { display: block; }
+  main#home .contact-details .contact-link-icon { display: none; }
+  main#home .contact-details .opening-hours > span { font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: #8e938a; }
+  main#home .contact-details .opening-hours strong { display: block; margin-top: 4px; font-size: 13px; }
+  main#home .contact-details .opening-hours div { font-size: 12px; color: #cfd3cb; }
+  main#home .lead-form-head p { display: none; }
+  main#home .lead-field input,
+  main#home .lead-field select,
+  main#home .lead-field textarea { padding: 11px 12px; }
+}
+
+/* --- desktop: stessa struttura, solo meno respiro tra le sezioni --- */
+@media (min-width: 761px) {
+  main#home .hero { padding-top: 34px; padding-bottom: 40px; }
+  main#home .services { padding-top: 84px; padding-bottom: 84px; }
+  main#home .section-intro { margin-bottom: 36px; }
+  main#home #guide { padding-top: 0 !important; padding-bottom: 68px !important; }
+  main#home #video { padding-top: 0 !important; padding-bottom: 68px !important; }
+  main#home .why { padding-top: 84px; padding-bottom: 90px; }
+  main#home .contact { padding-bottom: 72px; }
+  main#home .lead-form { padding: 24px; }
+}
+  main#home .contact-details .opening-hours {
+    grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between;
+    gap: 10px; margin-top: 2px; padding-top: 10px; border-top: 1px solid rgba(208,228,250,.14);
+  }
+  main#home .contact-details .opening-hours > span { margin-bottom: 0; }
+  main#home .contact-details .opening-hours strong { display: none; }
+  main#home .contact-details .opening-hours div { font-size: 12px; line-height: 1.4; color: #cfd3cb; text-align: right; }
