@@ -1265,6 +1265,7 @@ footer { background:#0d1117; border-top-color:#263b57; color:#94a3b8; }
 }
 .chat-head-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
 .chat-head-copy strong { font: 600 15px/1.2 'Space Grotesk', sans-serif; letter-spacing: -.2px; }
+.chat-ai { font-size: 10.5px; line-height: 1.2; color: #6b7280; letter-spacing: .1px; }
 .chat-status { display: flex; align-items: center; gap: 6px; color: #94a3b8; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-status i { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
 .chat-status.is-closed i { background: #f59e0b; }
