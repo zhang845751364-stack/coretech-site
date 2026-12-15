@@ -100,6 +100,8 @@ code, .mono { font-family: var(--mono); }
 .field > span { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .field > span b { color: var(--txt); }
 .field small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.phone-confirm { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); font-size: 13px; line-height: 1.45; padding: 2px 0 4px; }
+.phone-confirm input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: #d9b25f; flex: 0 0 auto; }
 .field-btn { justify-content: flex-end; }
 .field input, .field select, .field textarea, select, input[type="search"], input[type="text"], input[type="number"], input[type="tel"], input[type="email"], input[type="password"], input[type="datetime-local"] {
   width: 100%;
