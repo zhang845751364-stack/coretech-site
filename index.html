@@ -251,16 +251,19 @@
   .s-card{backface-visibility:hidden}
   .s-dot{box-shadow:0 0 8px rgba(150,195,255,.95),0 0 18px rgba(90,150,255,.42);position:absolute;left:50%;top:50%;width:3.5px;height:3.5px;border-radius:50%;background:#a8c9ff;margin:-1.5px 0 0 -1.5px;will-change:transform,opacity;pointer-events:none}
   .s-dot.hi{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:#eef5ff;box-shadow:0 0 10px rgba(220,238,255,.98),0 0 24px rgba(120,178,255,.6)}
-  .s-card{position:absolute;left:50%;top:50%;width:168px;height:168px;margin:-84px 0 0 -84px;border-radius:16px;padding:15px 15px 13px;
+  /* --cz = fattore di zoom: le carte vengono impaginate alla dimensione reale, così il testo resta nitido */
+  .s-card{position:absolute;left:50%;top:50%;width:calc(168px * var(--cz,1));height:calc(168px * var(--cz,1));
+    margin:calc(-84px * var(--cz,1)) 0 0 calc(-84px * var(--cz,1));border-radius:calc(16px * var(--cz,1));
+    padding:calc(15px * var(--cz,1)) calc(15px * var(--cz,1)) calc(13px * var(--cz,1));
     background:linear-gradient(140deg,#07162f 0%,#0d346b 62%,#1554a0 100%);color:#fff;border:1px solid rgba(159,198,255,.38);
-    box-shadow:0 18px 40px rgba(7,22,47,.26);display:flex;flex-direction:column;cursor:pointer;will-change:transform,opacity;
+    box-shadow:0 calc(18px * var(--cz,1)) calc(40px * var(--cz,1)) rgba(7,22,47,.26);display:flex;flex-direction:column;cursor:pointer;
     transform-origin:50% 50%;user-select:none;-webkit-tap-highlight-color:transparent}
   .s-card:hover{border-color:rgba(159,198,255,.85);box-shadow:0 22px 46px rgba(7,22,47,.34)}
-  .s-card .n{font:700 12px 'Space Grotesk';color:#70a7ff;letter-spacing:.4px}
-  .s-card .rule{width:26px;height:2px;background:#70a7ff;margin:7px 0 8px}
-  .s-card .tag{font:600 8.5px 'DM Sans';letter-spacing:1.3px;text-transform:uppercase;color:rgba(255,255,255,.55)}
-  .s-card b{font:600 17.5px/1.08 'Space Grotesk';letter-spacing:-.5px;margin-top:auto}
-  .s-card small{font:500 8px 'DM Sans';letter-spacing:.5px;color:rgba(255,255,255,.42);margin-top:7px}
+  .s-card .n{font-weight:700;font-family:'Space Grotesk',sans-serif;font-size:calc(12px * var(--cz,1));color:#70a7ff;letter-spacing:calc(.4px * var(--cz,1))}
+  .s-card .rule{width:calc(26px * var(--cz,1));height:calc(2px * var(--cz,1));background:#70a7ff;margin:calc(7px * var(--cz,1)) 0 calc(8px * var(--cz,1))}
+  .s-card .tag{font-weight:600;font-family:'DM Sans',sans-serif;font-size:calc(8.5px * var(--cz,1));letter-spacing:calc(1.3px * var(--cz,1));text-transform:uppercase;color:rgba(255,255,255,.55)}
+  .s-card b{font-weight:600;font-family:'Space Grotesk',sans-serif;font-size:calc(17.5px * var(--cz,1));line-height:1.08;letter-spacing:calc(-.5px * var(--cz,1));margin-top:auto}
+  .s-card small{font-weight:500;font-family:'DM Sans',sans-serif;font-size:calc(8px * var(--cz,1));letter-spacing:calc(.5px * var(--cz,1));color:rgba(255,255,255,.42);margin-top:calc(7px * var(--cz,1))}
   .stage{cursor:grab}
   .stage.dragging{cursor:grabbing}
 
@@ -292,10 +295,10 @@
   body[data-mode="3d"] .s-card{
     background:
       linear-gradient(158deg,rgba(22,52,98,.94) 0%,rgba(9,26,56,.96) 52%,rgba(15,54,108,.92) 100%);
-    color:#eaf3ff;border:1px solid rgba(126,182,255,.46);border-radius:14px;overflow:hidden;
+    color:#eaf3ff;border:1px solid rgba(126,182,255,.46);border-radius:calc(14px * var(--cz,1));overflow:hidden;
     box-shadow:
-      0 20px 44px rgba(2,8,20,.55),
-      0 0 26px rgba(56,126,236,.20),
+      0 calc(20px * var(--cz,1)) calc(44px * var(--cz,1)) rgba(2,8,20,.55),
+      0 0 calc(26px * var(--cz,1)) rgba(56,126,236,.20),
       0 1px 0 rgba(196,222,255,.16) inset,
       0 0 0 1px rgba(8,24,48,.55) inset;
   }
@@ -306,20 +309,20 @@
   body[data-mode="3d"] .s-card::after{
     content:"";position:absolute;inset:0;pointer-events:none;
     background:
-      linear-gradient(90deg,rgba(168,212,255,.7),rgba(168,212,255,0)) left top/18px 1px no-repeat,
-      linear-gradient(180deg,rgba(168,212,255,.7),rgba(168,212,255,0)) left top/1px 18px no-repeat,
-      linear-gradient(270deg,rgba(168,212,255,.7),rgba(168,212,255,0)) right bottom/18px 1px no-repeat,
-      linear-gradient(0deg,rgba(168,212,255,.7),rgba(168,212,255,0)) right bottom/1px 18px no-repeat;
+      linear-gradient(90deg,rgba(168,212,255,.7),rgba(168,212,255,0)) left top/calc(18px * var(--cz,1)) 1px no-repeat,
+      linear-gradient(180deg,rgba(168,212,255,.7),rgba(168,212,255,0)) left top/1px calc(18px * var(--cz,1)) no-repeat,
+      linear-gradient(270deg,rgba(168,212,255,.7),rgba(168,212,255,0)) right bottom/calc(18px * var(--cz,1)) 1px no-repeat,
+      linear-gradient(0deg,rgba(168,212,255,.7),rgba(168,212,255,0)) right bottom/1px calc(18px * var(--cz,1)) no-repeat;
   }
   body[data-mode="3d"] .s-card:hover{
     border-color:rgba(168,208,255,.9);
-    box-shadow:0 24px 54px rgba(2,8,20,.6),0 0 38px rgba(70,140,255,.42),0 1px 0 rgba(196,222,255,.24) inset;
+    box-shadow:0 calc(24px * var(--cz,1)) calc(54px * var(--cz,1)) rgba(2,8,20,.6),0 0 calc(38px * var(--cz,1)) rgba(70,140,255,.42),0 1px 0 rgba(196,222,255,.24) inset;
   }
   body[data-mode="3d"] .s-card .n{color:#8fc0ff}
   body[data-mode="3d"] .s-card .rule{background:linear-gradient(90deg,#8fc0ff,rgba(143,192,255,0))}
   body[data-mode="3d"] .s-card .tag{color:rgba(186,212,244,.62)}
-  body[data-mode="3d"] .s-card b{color:#f2f8ff;font-size:16.5px;line-height:1.05;text-shadow:0 1px 10px rgba(120,180,255,.3)}
-  body[data-mode="3d"] .s-card small{color:rgba(172,202,236,.6);margin-top:6px}
+  body[data-mode="3d"] .s-card b{color:#f2f8ff;font-size:calc(16.5px * var(--cz,1));line-height:1.05;text-shadow:0 1px calc(10px * var(--cz,1)) rgba(120,180,255,.3)}
+  body[data-mode="3d"] .s-card small{color:rgba(172,202,236,.6);margin-top:calc(6px * var(--cz,1))}
   .fx-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
   .zoom-reset{position:absolute;right:16px;bottom:44px;z-index:8;display:inline-flex;align-items:center;gap:6px;
     padding:7px 12px;border-radius:999px;border:1px solid rgba(122,178,255,.4);background:rgba(9,26,56,.82);
@@ -873,14 +876,41 @@ const globe = document.getElementById('globe');
 const D = 9.6, CARD = 168;
 let R = 3.05, unit = 60, unitBase = 60, stageH = 0;
 /* zoom: rotella (desktop) o pizzico (touch) */
-let zoom = 1, targetZoom = 1, lastZoom = -1, axBase = 0, ayBase = 0;
-const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
+let zoom = 1, targetZoom = 1, lastZoom = -1, axBase = 0, ayBase = 0, czApplied = -1;
+/* limiti dipendenti dallo schermo: sul telefono le carte sono già grandi,
+   oltre ~1.35x finirebbero tagliate fuori dallo schermo */
+const zoomMax = () => { const w = stage.clientWidth; return w < 560 ? 1.25 : (w < 1024 ? 1.8 : 2.2); };
+const zoomMin = () => (stage.clientWidth < 560 ? 0.80 : 0.70);
+let zoomTouched = false;   /* salva solo quando l'utente zooma davvero */
 function setZoom(z){
-  targetZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+  zoomTouched = true;
+  targetZoom = Math.max(zoomMin(), Math.min(zoomMax(), z));
 }
 const zoomResetBtn = document.getElementById('zoomReset');
 let zoomPct = 100;
 if (zoomResetBtn) zoomResetBtn.addEventListener('click', ()=> setZoom(1));
+
+/* lo zoom viene ricordato: rientrando nella pagina si ritrova l'ultimo ingrandimento */
+const ZOOM_KEY = 'ct_3d_zoom';
+function saveZoom(){ try{ localStorage.setItem(ZOOM_KEY, zoom.toFixed(3)); }catch(e){} }
+(function restoreZoom(){
+  const fix = () => {
+    try{
+      const v = parseFloat(localStorage.getItem(ZOOM_KEY));
+      if (isFinite(v)){ zoom = targetZoom = Math.max(zoomMin(), Math.min(zoomMax(), v)); }
+    }catch(e){}
+    if (globe) globe.style.setProperty('--cz', zoom.toFixed(3));
+  };
+  fix();
+  window.__fixZoom = fix;
+})();
+/* se la finestra cambia (telefono girato, finestra ridimensionata) riallinea lo zoom */
+window.addEventListener('resize', ()=>{
+  if (!window.__fixZoom) return;
+  const lim = zoomMax();
+  if (targetZoom > lim){ targetZoom = lim; }
+  if (zoom > lim){ zoom = lim; }
+});
 let dragging = false, moved = 0, idle = 0, lastPt = {x:0,y:0}, downCard = null, tapOpenedAt = -1e9;
 
 /* otto vertici del cubo, normalizzati e inclinati: danno volume alla sfera */
@@ -1360,6 +1390,12 @@ document.addEventListener('click', e=>{
   if (t && t.closest && (t.closest('.sheet') || t.closest('.topbar'))) return;
   closeSheet();
 }, true);
+/* doppio clic / doppio tap sullo sfondo: torna al 100% */
+stage.addEventListener('dblclick', e=>{
+  const t = e.target;
+  if (t && t.closest && (t.closest('.s-card') || t.closest('.zoom-reset'))) return;
+  setZoom(1);
+});
 
 /* animazione */
 let t0 = performance.now(), last = t0;
@@ -1386,7 +1422,11 @@ function frame(now){
   if (zoom !== lastZoom){
     lastZoom = zoom;
     unit = unitBase * zoom;
+    // --cz in passi da 0.02: meno ricalcoli di layout durante l'animazione
+    const czNow = Math.round(zoom * 50) / 50;
+    if (czNow !== czApplied){ czApplied = czNow; globe.style.setProperty('--cz', czNow.toFixed(2)); }
     applyGlobeShift();
+    if (zoomTouched) saveZoom();
   }
   if (zoomResetBtn){
     const pct = Math.round(zoom * 100);
@@ -1411,7 +1451,7 @@ function frame(now){
     // su telefono meglio poche carte leggibili che tante sovrapposte
     const op = narrow ? (t > 0.46 ? 1 : 0) : 0.84 + 0.16 * Math.pow(t, 1.2);
     const persp = narrow ? pr.s : 1 + (pr.s - 1) * 0.72;
-    const scale = ((narrow ? 1.52 : 1.30) * unit * persp) / CARD;
+    const scale = ((narrow ? 1.52 : 1.30) * unitBase * persp) / CARD;
     c.el.style.transform = 'translate3d(' + (pr.x*unit).toFixed(1) + 'px,' + (pr.y*unit).toFixed(1) + 'px,0) scale(' + scale.toFixed(3) + ')';
     const isOpen = (openIdx === i);
     c.el.style.opacity = isOpen ? '0' : op.toFixed(3);
