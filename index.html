@@ -321,6 +321,11 @@
   body[data-mode="3d"] .s-card b{color:#f2f8ff;font-size:16.5px;line-height:1.05;text-shadow:0 1px 10px rgba(120,180,255,.3)}
   body[data-mode="3d"] .s-card small{color:rgba(172,202,236,.6);margin-top:6px}
   .fx-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .zoom-reset{position:absolute;right:16px;bottom:44px;z-index:8;display:inline-flex;align-items:center;gap:6px;
+    padding:7px 12px;border-radius:999px;border:1px solid rgba(122,178,255,.4);background:rgba(9,26,56,.82);
+    color:#cfe2ff;font:600 11px 'DM Sans';letter-spacing:.4px;cursor:pointer;backdrop-filter:blur(8px)}
+  .zoom-reset:hover{background:rgba(20,54,104,.9);border-color:rgba(168,208,255,.8);color:#fff}
+  .zoom-reset[hidden]{display:none}
   /* quando la scheda è aperta, la scena si scurisce: la scheda diventa un vero modal */
   body[data-mode="3d"] .stage:has(.sheet.open)::before{
     content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
@@ -342,7 +347,8 @@
     <div class="stage-wrap">
       <div class="stage" id="stage">
         <div class="globe" id="globe"></div>
-        <div class="stage-note">Trascina per ruotare · tocca un riquadro per i dettagli</div>
+        <div class="stage-note">Trascina per ruotare · rotella o pizzico per ingrandire · tocca un riquadro per i dettagli</div>
+        <button class="zoom-reset" id="zoomReset" hidden aria-label="Ripristina zoom">100%</button>
         <div class="home-legal"><a href="/privacy/">Privacy</a><i>·</i><a href="/cookie/">Cookie</a><i>·</i><a href="/termini/">Termini</a></div>
         <div class="sheet" id="sheet" role="dialog" aria-label="Dettagli sezione">
           <button class="sh-x" id="sheet-close" aria-label="Chiudi">×</button>
@@ -865,7 +871,16 @@ function show(mode){
 const stage = document.getElementById('stage');
 const globe = document.getElementById('globe');
 const D = 9.6, CARD = 168;
-let R = 3.05, unit = 60;
+let R = 3.05, unit = 60, unitBase = 60, stageH = 0;
+/* zoom: rotella (desktop) o pizzico (touch) */
+let zoom = 1, targetZoom = 1, lastZoom = -1, axBase = 0, ayBase = 0;
+const ZOOM_MIN = 0.7, ZOOM_MAX = 2.2;
+function setZoom(z){
+  targetZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+}
+const zoomResetBtn = document.getElementById('zoomReset');
+let zoomPct = 100;
+if (zoomResetBtn) zoomResetBtn.addEventListener('click', ()=> setZoom(1));
 let dragging = false, moved = 0, idle = 0, lastPt = {x:0,y:0}, downCard = null, tapOpenedAt = -1e9;
 
 /* otto vertici del cubo, normalizzati e inclinati: danno volume alla sfera */
@@ -1033,9 +1048,11 @@ function resizeGlobe(){
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
   resizeFx();
+  stageH = h;
   R = w < 560 ? 2.05 : 3.05;
-  unit = w < 560 ? Math.min(w*1.30, h*1.70)/(2*(R + 1.12))
-                 : Math.min(w*1.0, h*0.96)/(2*(R + 1.28));
+  unitBase = w < 560 ? Math.min(w*1.30, h*1.70)/(2*(R + 1.12))
+                     : Math.min(w*1.0, h*0.96)/(2*(R + 1.28));
+  unit = unitBase * zoom;
 
   let best = 0.55, bestPitch = -0.06, bestScore = -1e9;
   const narrow = w < 560;
@@ -1063,7 +1080,15 @@ function resizeGlobe(){
   let ax = 0, ay = 0;
   BASE.forEach(b=>{ const pr = project([b[0]*R,b[1]*R,b[2]*R]); ax += pr.x*unit; ay += pr.y*unit; });
   ax /= BASE.length; ay /= BASE.length;
-  globe.style.transform = 'translate(' + (-ax).toFixed(1) + 'px,' + (-ay - h*0.01).toFixed(1) + 'px)';
+  axBase = ax / unit; ayBase = ay / unit;
+  applyGlobeShift();
+}
+
+/* lo spostamento di centratura scala con lo zoom, così la sfera resta al centro */
+function applyGlobeShift(){
+  const tx = (-axBase * unit).toFixed(1);
+  const ty = (-ayBase * unit - stageH * 0.01).toFixed(1);
+  globe.style.transform = 'translate(' + tx + 'px,' + ty + 'px)';
 }
 /* tastiera mobile: la scheda deve restare visibile sopra la tastiera */
 (function(){
@@ -1080,9 +1105,26 @@ function resizeGlobe(){
 
 window.addEventListener('resize', ()=> requestAnimationFrame(resizeGlobe));
 
-/* trascinamento con inerzia in rad/s */
+/* trascinamento con inerzia in rad/s + pizzico a due dita per lo zoom */
 let lastMoveT = 0;
+const ptrs = new Map();
+let pinching = false, pinchD0 = 0, pinchZ0 = 1;
+
 stage.addEventListener('pointerdown', e=>{
+  if (e.target && e.target.closest && e.target.closest('.zoom-reset')) return;
+  ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (ptrs.size === 2){
+    // secondo dito: si passa al pizzico, il trascinamento in corso viene annullato
+    pinching = true;
+    dragging = false; downCard = null; moved = 0;
+    stage.classList.remove('dragging');
+    const v = [...ptrs.values()];
+    pinchD0 = Math.max(1, Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y));
+    pinchZ0 = targetZoom;
+    vy = vx = 0;
+    try { stage.setPointerCapture(e.pointerId); } catch(_){}
+    return;
+  }
   if (openIdx >= 0) return;
   dragging = true; moved = 0; idle = 0;
   vy = 0; vx = 0;
@@ -1093,6 +1135,15 @@ stage.addEventListener('pointerdown', e=>{
   try { stage.setPointerCapture(e.pointerId); } catch(_){}
 });
 stage.addEventListener('pointermove', e=>{
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if (pinching){
+    if (ptrs.size >= 2){
+      const v = [...ptrs.values()];
+      const d = Math.max(1, Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y));
+      setZoom(pinchZ0 * d / pinchD0);
+    }
+    return;
+  }
   if (!dragging) return;
   const dx = e.clientX - lastPt.x, dy = e.clientY - lastPt.y;
   lastPt = { x:e.clientX, y:e.clientY };
@@ -1103,7 +1154,22 @@ stage.addEventListener('pointermove', e=>{
   vy = clampV(vy * 0.55 + (ay / mdt) * 0.45);
   vx = clampV(vx * 0.55 + (ap / mdt) * 0.45);
 });
-function endDrag(){
+
+/* rotella del mouse = zoom (dentro la scheda resta lo scroll normale) */
+stage.addEventListener('wheel', e=>{
+  if (openIdx >= 0) return;
+  if (e.target && e.target.closest && e.target.closest('.sheet')) return;
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : (e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY);
+  setZoom(targetZoom * Math.exp(-dy * 0.0015));
+}, { passive:false });
+function endDrag(e){
+  if (e && e.pointerId != null) ptrs.delete(e.pointerId);
+  if (pinching){
+    if (ptrs.size < 2){ pinching = false; dragging = false; stage.classList.remove('dragging'); }
+    downCard = null;
+    return;
+  }
   if (!dragging) return;
   dragging = false;
   stage.classList.remove('dragging');
@@ -1311,6 +1377,23 @@ function frame(now){
   const dt = Math.min((now - last)/1000, 0.05); last = now;
   if (document.body.dataset.mode !== '3d'){ requestAnimationFrame(frame); return; }
 
+  // zoom fluido verso il valore richiesto (rotella o pizzico)
+  if (Math.abs(targetZoom - zoom) > 0.0005){
+    zoom += (targetZoom - zoom) * Math.min(1, dt * 13);
+  } else {
+    zoom = targetZoom;
+  }
+  if (zoom !== lastZoom){
+    lastZoom = zoom;
+    unit = unitBase * zoom;
+    applyGlobeShift();
+  }
+  if (zoomResetBtn){
+    const pct = Math.round(zoom * 100);
+    if (pct !== zoomPct){ zoomPct = pct; zoomResetBtn.textContent = pct + '%'; }
+    zoomResetBtn.hidden = Math.abs(zoom - 1) < 0.02;
+  }
+
   if (!dragging && openIdx < 0){
     if (vy || vx) M = mul(matY(vy * dt), mul(matX(vx * dt), M));
     const damp = Math.exp(-dt * 2.6);          // inerzia indipendente dal frame-rate
@@ -1344,7 +1427,8 @@ function frame(now){
     // scintillio: ogni punto pulsa con fase e velocità proprie
     const tw = 0.80 + 0.40 * Math.sin(now*0.0017*d.sp + d.ph);
     const k = d.hi ? 1.2 : 1;
-    d.el.style.transform = 'translate3d(' + pj[i].x.toFixed(1) + 'px,' + pj[i].y.toFixed(1) + 'px,0) scale(' + ((0.74 + pr.s*0.54) * k).toFixed(2) + ')';
+    const dz = 1 + (zoom - 1) * 0.35;   // i punti crescono un po' con lo zoom, senza diventare bolle
+    d.el.style.transform = 'translate3d(' + pj[i].x.toFixed(1) + 'px,' + pj[i].y.toFixed(1) + 'px,0) scale(' + (((0.74 + pr.s*0.54) * k * dz).toFixed(2)) + ')';
     d.el.style.opacity = Math.min(1, (0.26 + 0.74 * Math.pow(t, 1.05)) * tw * k).toFixed(3);
   });
 
