@@ -353,43 +353,107 @@
   /* ============================================================
      CODICI
      ============================================================ */
-  $('#codeForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
+  var otpState = { id: '', waUrl: '', phoneRaw: '' };
+
+  function setBusy(btn, busy, busyText, normalText) {
+    if (!btn) return;
+    btn.disabled = busy;
+    btn.textContent = busy ? busyText : normalText;
+  }
+
+  function hideOtpPanel() {
+    otpState = { id: '', waUrl: '', phoneRaw: '' };
+    $('#otpBox').hidden = true;
+    $('#codeSubmit').hidden = false;
+    $('#otpCode').value = '';
+    $('#otpError').hidden = true;
+    $('#otpMeta').textContent = '';
+    $('#otpWaHint').innerHTML = '';
+  }
+
+  function sendOtpCode() {
     var err = $('#codeError');
     err.hidden = true;
-    var phoneForWa = $('#codePhone').value.trim();
-    if (!phoneForWa) {
-      err.textContent = 'Inserisci il numero di telefono del cliente: è obbligatorio per legare il codice.';
-      err.hidden = false;
-      return;
-    }
-    if (!$('#codePhoneOk').checked) {
-      err.textContent = 'Conferma di aver verificato il numero del cliente prima di generare il codice.';
+    $('#otpError').hidden = true;
+    var spend = $('#codeSpend').value;
+    var ticket = $('#codeTicket').value.trim();
+    var name = $('#codeName').value.trim();
+    var phone = $('#codePhone').value.trim();
+    if (!spend || !ticket || !name || !phone) {
+      err.textContent = 'Compila importo, scontrino, nome e telefono WhatsApp del cliente.';
       err.hidden = false;
       return;
     }
     var btn = $('#codeSubmit');
-    btn.disabled = true;
-    btn.textContent = 'Generazione…';
-    api('/api/admin/codes', {
+    setBusy(btn, true, 'Invio in corso…', 'Invia codice WhatsApp');
+    api('/api/admin/otp/send', {
       method: 'POST',
       body: {
-        spend: $('#codeSpend').value,
-        ticketNo: $('#codeTicket').value.trim(),
-        phone: $('#codePhone').value.trim(),
+        spend: spend,
+        ticketNo: ticket,
+        name: name,
+        phone: phone,
         note: $('#codeNote').value.trim()
       }
     }).then(function (d) {
-      showCodeResult(d.code, phoneForWa);
-      $('#codeForm').reset();
-      loadCodes(true);
-      toast('Codice generato: ' + d.code.code, 'ok');
+      otpState = { id: d.otpId, waUrl: d.waUrl, phoneRaw: phone };
+      $('#otpBox').hidden = false;
+      $('#codeSubmit').hidden = true;
+      $('#otpMeta').textContent = 'Codice inviato a ' + (d.phone || phone) + ' · scade ' + dt(d.expiresAt) + '. Chiedi al cliente il codice ricevuto e inseriscilo qui sotto.';
+      $('#otpWaHint').innerHTML = '<a href="' + esc(d.waUrl) + '" target="_blank" rel="noopener">Apri WhatsApp e invia il codice</a> — se WhatsApp non si è aperto automaticamente, tocca questo link.';
+      $('#otpCode').value = '';
+      $('#otpCode').focus();
+      try { window.open(d.waUrl, '_blank'); } catch (e) {}
+      toast('Codice di verifica pronto: invialo su WhatsApp.', 'ok');
     }).catch(function (e) {
       err.textContent = e.message;
       err.hidden = false;
     }).then(function () {
-      btn.disabled = false;
-      btn.textContent = 'Genera codice + QR';
+      setBusy(btn, false, 'Invio in corso…', 'Invia codice WhatsApp');
+    });
+  }
+
+  $('#codeForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    sendOtpCode();
+  });
+
+  $('#otpResend').addEventListener('click', function () {
+    sendOtpCode();
+  });
+
+  $('#otpVerify').addEventListener('click', function () {
+    var err = $('#otpError');
+    err.hidden = true;
+    var code = $('#otpCode').value.replace(/\D/g, '');
+    if (!otpState.id) {
+      err.textContent = 'Invia prima il codice su WhatsApp.';
+      err.hidden = false;
+      return;
+    }
+    if (code.length !== 6) {
+      err.textContent = 'Inserisci le 6 cifre del codice ricevuto su WhatsApp.';
+      err.hidden = false;
+      return;
+    }
+    var btn = $('#otpVerify');
+    setBusy(btn, true, 'Verifica…', 'Verifica e genera coupon');
+    api('/api/admin/otp/verify', {
+      method: 'POST',
+      body: { otpId: otpState.id, code: code }
+    }).then(function (d) {
+      showCodeResult(d.code, otpState.phoneRaw);
+      hideOtpPanel();
+      $('#codeForm').reset();
+      loadCodes(true);
+      toast('Numero verificato. Coupon generato: ' + d.code.code, 'ok');
+    }).catch(function (e) {
+      var msg = e.message;
+      if (e.data && e.data.attemptsRemaining != null) msg += ' Tentativi rimasti: ' + e.data.attemptsRemaining + '.';
+      err.textContent = msg;
+      err.hidden = false;
+    }).then(function () {
+      setBusy(btn, false, 'Verifica…', 'Verifica e genera coupon');
     });
   });
 
@@ -399,7 +463,7 @@
     lastCode = c;
     lastCodePhone = phone || '';
     $('#codeResult').hidden = false;
-    $('#codeResultMeta').textContent = 'Scontrino ' + (c.ticketNo || '—') + ' · ' + euro(c.spendCents) + ' · scade ' + dt(c.expiresAt) + (c.phone ? ' · ' + c.phone : '');
+    $('#codeResultMeta').textContent = 'Scontrino ' + (c.ticketNo || '—') + ' · ' + euro(c.spendCents) + ' · scade ' + dt(c.expiresAt) + (c.customerName ? ' · ' + c.customerName : '') + (c.phone ? ' · ' + c.phone : '');
     $('#codeQr').innerHTML = qrSvg(wheelUrl(c.code), 6);
     $('#codeValue').textContent = c.code;
     if (window.innerWidth < 900) $('#codeResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -407,6 +471,8 @@
   $('#codeResultClose').addEventListener('click', function () { $('#codeResult').hidden = true; });
   $('#codeNew').addEventListener('click', function () {
     $('#codeResult').hidden = true;
+    hideOtpPanel();
+    $('#codeForm').reset();
     $('#codeSpend').focus();
   });
   $('#codePrint').addEventListener('click', function () { if (lastCode) printVoucher(lastCode); });
@@ -453,7 +519,9 @@
       '<div class="sub">Tagliando di partecipazione</div>' +
       '<div class="qr">' + qrSvg(wheelUrl(c.code), 5) + '</div>' +
       '<div class="code">' + esc(c.code) + '</div>' +
-      '<div class="meta">Scontrino ' + esc(c.ticketNo || '—') + ' · spesa ' + euro(c.spendCents) + '<br>Valido fino al ' + esc(dt(c.expiresAt)) + '</div>' +
+      '<div class="meta">Scontrino ' + esc(c.ticketNo || '—') + ' · spesa ' + euro(c.spendCents) + '<br>' +
+      (c.customerName ? 'Cliente: ' + esc(c.customerName) + '<br>' : '') +
+      'Valido fino al ' + esc(dt(c.expiresAt)) + '</div>' +
       '<div class="rule"></div>' +
       '<div class="h2">COME PARTECIPARE</div>' +
       '<div class="meta">Inquadra il QR con la fotocamera<br>del telefono e inserisci il codice.<br>Il codice vale una sola volta.</div>' +
@@ -510,7 +578,7 @@
   }
 
   function codeWaText(c) {
-    return 'Ciao! Ecco il tuo codice per la Ruota della Fortuna di Natale CORE TECH:\n\n' +
+    return 'Ciao' + (c.customerName ? ' ' + c.customerName : '') + '! Ecco il tuo codice per la Ruota della Fortuna di Natale CORE TECH:\n\n' +
       'Codice: ' + c.code + '\n' +
       'Partecipa qui: ' + wheelUrl(c.code) + '\n' +
       'Spesa minima 15 €. Codice monouso, valido fino al ' + dt(c.expiresAt) + '.\n\n' +
@@ -538,6 +606,7 @@
         var win = c.win ? '<div class="muted">' + esc(c.win.prizeName) + '</div>' : '';
         return '<tr data-id="' + c.id + '">' +
           '<td class="code-cell">' + esc(c.code) + win + '</td>' +
+          '<td>' + esc(c.customerName || '—') + '</td>' +
           '<td>' + dt(c.createdAt) + '</td>' +
           '<td>' + esc(c.ticketNo || '—') + '</td>' +
           '<td>' + euro(c.spendCents) + '</td>' +
@@ -549,7 +618,7 @@
             (c.status === 'unused' ? '<button class="btn btn-danger btn-sm" data-act="revoke" data-id="' + c.id + '" type="button">Annulla</button>' : '') +
           '</td></tr>';
       }).join('');
-      $('#codesBody').innerHTML += html || (state.codesPage === 0 ? '<tr><td colspan="8" class="empty">Nessun codice trovato.</td></tr>' : '');
+      $('#codesBody').innerHTML += html || (state.codesPage === 0 ? '<tr><td colspan="9" class="empty">Nessun codice trovato.</td></tr>' : '');
       $('#codesMore').hidden = rows.length < 60;
     }).catch(function (e) { toast(e.message, 'err'); });
   }
@@ -570,12 +639,12 @@
         openModal({
           title: 'Codice ' + c.code,
           body: '<div class="modal-qr">' + qrSvg(wheelUrl(c.code), 9) + '<div class="code-big">' + esc(c.code) + '</div>' +
-            '<p class="muted" style="text-align:center">Scontrino ' + esc(c.ticket_no || '—') + ' · ' + euro(c.spend_cents) + ' · scade ' + dt(c.expires_at) + '</p>' +
+            '<p class="muted" style="text-align:center">Scontrino ' + esc(c.ticket_no || '—') + ' · ' + euro(c.spend_cents) + ' · scade ' + dt(c.expires_at) + (c.customer_name ? '<br>' + esc(c.customer_name) : '') + '</p>' +
             (d.win ? '<p class="muted" style="text-align:center">Premio: ' + esc(d.win.prize.name) + ' · ' + esc(d.win.redeemCode) + '</p>' : '') + '</div>',
           foot: '<button class="btn btn-primary" id="modalPrintCode" type="button">Stampa</button><button class="btn btn-ghost" type="button" onclick="document.getElementById(\'modalRoot\').innerHTML=\'\'">Chiudi</button>',
           onOpen: function (back) {
             $('#modalPrintCode', back).addEventListener('click', function () {
-              printVoucher({ code: c.code, ticketNo: c.ticket_no, spendCents: c.spend_cents, expiresAt: c.expires_at });
+              printVoucher({ code: c.code, ticketNo: c.ticket_no, spendCents: c.spend_cents, expiresAt: c.expires_at, customerName: c.customer_name });
             });
           }
         });
@@ -910,6 +979,7 @@
           w.status === 'expired' ? '<span class="badge warn">scaduto</span>' : '<span class="badge neutral">da riscattare</span>';
         return '<tr>' +
           '<td>' + dt(w.wonAt) + '</td>' +
+          '<td>' + esc(w.customerName || '—') + '</td>' +
           '<td class="code-cell">' + esc(w.phone || w.maskedPhone || '—') + '</td>' +
           '<td>' + esc(w.ticketNo || '—') + '</td>' +
           '<td>' + euro(w.spendCents) + '</td>' +
@@ -917,7 +987,7 @@
           '<td class="code-cell">' + esc(w.redeemCode) + '</td>' +
           '<td>' + badge + '</td>' +
           '<td>' + dt(w.redeemedAt) + '</td></tr>';
-      }).join('') || (state.winsPage === 0 ? '<tr><td colspan="8" class="empty">Nessuna partecipazione trovata.</td></tr>' : '');
+      }).join('') || (state.winsPage === 0 ? '<tr><td colspan="9" class="empty">Nessuna partecipazione trovata.</td></tr>' : '');
       $('#winsMore').hidden = rows.length < 60;
     }).catch(function (e) { toast(e.message, 'err'); });
   }
