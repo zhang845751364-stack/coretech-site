@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0b2547"/><stop offset=".55" stop-color="#07182f"/><stop offset="1" stop-color="#040d1c"/>
+  </linearGradient>
+  <radialGradient id="glow" cx=".5" cy=".42" r=".55">
+    <stop offset="0" stop-color="#c62d47" stop-opacity=".34"/><stop offset="1" stop-color="#c62d47" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff2cf"/><stop offset=".5" stop-color="#e6c07a"/><stop offset="1" stop-color="#a97c33"/>
+  </linearGradient>
+  <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e2496a"/><stop offset="1" stop-color="#8d1226"/>
+  </linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<rect width="800" height="600" fill="url(#glow)"/>
+<g opacity=".3" stroke="#7fa8dd" stroke-width="1">
+  <line x1="0" y1="0" x2="0" y2="600"/>
+  <line x1="100" y1="0" x2="100" y2="600"/>
+  <line x1="200" y1="0" x2="200" y2="600"/>
+  <line x1="300" y1="0" x2="300" y2="600"/>
+  <line x1="400" y1="0" x2="400" y2="600"/>
+  <line x1="500" y1="0" x2="500" y2="600"/>
+  <line x1="600" y1="0" x2="600" y2="600"/>
+  <line x1="700" y1="0" x2="700" y2="600"/>
+  <line x1="800" y1="0" x2="800" y2="600"/>
+  <line x1="0" y1="0" x2="800" y2="0"/>
+  <line x1="0" y1="100" x2="800" y2="100"/>
+  <line x1="0" y1="200" x2="800" y2="200"/>
+  <line x1="0" y1="300" x2="800" y2="300"/>
+  <line x1="0" y1="400" x2="800" y2="400"/>
+  <line x1="0" y1="500" x2="800" y2="500"/>
+  <line x1="0" y1="600" x2="800" y2="600"/>
+</g>
+<rect x="20" y="20" width="760" height="560" fill="none" stroke="rgba(233,195,124,.45)" stroke-width="2" rx="18"/>
+  <g transform="translate(400 300)">
+    <ellipse cx="0" cy="150" rx="210" ry="34" fill="#000" opacity=".35"/>
+    <rect x="-150" y="-40" width="300" height="190" rx="14" fill="url(#red)" stroke="#5b0d1c" stroke-width="4"/>
+    <rect x="-170" y="-105" width="340" height="72" rx="12" fill="#d84262" stroke="#7d1428" stroke-width="4"/>
+    <rect x="-26" y="-105" width="52" height="255" fill="url(#gold)"/>
+    <path d="M0,-105 C-96,-150 -120,-208 -58,-214 C-14,-218 0,-160 0,-105 M0,-105 C96,-150 120,-208 58,-214 C14,-218 0,-160 0,-105" fill="url(#gold)" stroke="#8a6321" stroke-width="3"/>
+    <circle cx="0" cy="-105" r="24" fill="#fff3d0" stroke="#8a6321" stroke-width="3"/>
+    <g fill="#f7dca8" opacity=".9">
+      <circle cx="-196" cy="90" r="20"/><circle cx="-232" cy="60" r="14"/><circle cx="196" cy="96" r="18"/><circle cx="230" cy="66" r="12"/>
+    </g>
+    <text x="0" y="96" text-anchor="middle" font-family="Space Grotesk, Arial" font-size="17" letter-spacing="4" fill="#ffe9b0">NATALE</text>
+  </g>
+<g fill="#dbe9ff" opacity=".5">
+  <circle cx="585" cy="123" r="2.6"/>
+  <circle cx="606" cy="75" r="1.6"/>
+  <circle cx="487" cy="410" r="2.3"/>
+  <circle cx="319" cy="296" r="2.2"/>
+  <circle cx="597" cy="384" r="1.4"/>
+  <circle cx="219" cy="434" r="1.8"/>
+  <circle cx="792" cy="299" r="2.0"/>
+  <circle cx="642" cy="341" r="1.6"/>
+  <circle cx="678" cy="329" r="2.6"/>
+  <circle cx="654" cy="510" r="1.8"/>
+  <circle cx="352" cy="582" r="2.6"/>
+  <circle cx="673" cy="423" r="2.7"/>
+  <circle cx="597" cy="320" r="2.0"/>
+  <circle cx="503" cy="405" r="1.5"/>
+  <circle cx="741" cy="150" r="2.3"/>
+  <circle cx="39" cy="89" r="2.3"/>
+</g>
+<text x="46" y="556" font-family="Space Grotesk, Arial" font-size="15" letter-spacing="3" fill="rgba(157,178,206,.6)">CORE TECH · BRESCIA</text>
+</svg>
