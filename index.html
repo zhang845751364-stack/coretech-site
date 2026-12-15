@@ -897,9 +897,13 @@ function saveZoom(){ try{ localStorage.setItem(ZOOM_KEY, zoom.toFixed(3)); }catc
   const fix = () => {
     try{
       const v = parseFloat(localStorage.getItem(ZOOM_KEY));
-      if (isFinite(v)){ zoom = targetZoom = Math.max(zoomMin(), Math.min(zoomMax(), v)); }
+      if (isFinite(v)){
+        /* se il layout non è ancora misurabile (larghezza 0) non limitare: lo farà resizeGlobe */
+        const known = stage.clientWidth > 0;
+        zoom = targetZoom = known ? Math.max(zoomMin(), Math.min(zoomMax(), v)) : v;
+      }
     }catch(e){}
-    if (globe) globe.style.setProperty('--cz', zoom.toFixed(3));
+    if (globe) globe.style.setProperty('--cz', zoom.toFixed(2));
   };
   fix();
   window.__fixZoom = fix;
@@ -1077,6 +1081,12 @@ function drawFx(pj, R){
 function resizeGlobe(){
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
+  /* riallinea lo zoom ai limiti dello schermo corrente (es. cambio telefono/desktop) */
+  const zmax = zoomMax(), zmin = zoomMin();
+  if (zoom > zmax) zoom = zmax;
+  if (targetZoom > zmax) targetZoom = zmax;
+  if (zoom < zmin) zoom = zmin;
+  if (targetZoom < zmin) targetZoom = zmin;
   resizeFx();
   stageH = h;
   R = w < 560 ? 2.05 : 3.05;
