@@ -86,6 +86,28 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
   motionTargets.forEach((item) => item.classList.add('motion-in-view'));
 }
 
+// Rete di sicurezza: se l'IntersectionObserver non consegna il primo callback
+// (alcuni browser in anteprima/iframe non lo fanno), i blocchi già nello schermo
+// vengono comunque mostrati. Non tocca le animazioni allo scroll più in basso.
+let revealFallbackDone = false;
+function revealFallback() {
+  if (revealFallbackDone) return;
+  revealFallbackDone = true;
+  const limit = window.innerHeight * 1.15;
+  revealItems.forEach((item) => {
+    if (!item.classList.contains('is-visible') && item.getBoundingClientRect().top < limit) {
+      item.classList.add('is-visible');
+    }
+  });
+  motionTargets.forEach((item) => {
+    if (!item.classList.contains('motion-in-view') && item.getBoundingClientRect().top < limit) {
+      item.classList.add('motion-in-view');
+    }
+  });
+}
+window.addEventListener('load', () => setTimeout(revealFallback, 500));
+setTimeout(revealFallback, 2000);
+
 const heroArt = document.querySelector('.hero-art');
 const heroPhone = document.querySelector('.phone');
 if (heroArt && heroPhone && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
