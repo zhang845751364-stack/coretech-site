@@ -415,7 +415,17 @@
 
   $('#codeForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
+    if (otpState.id) {
+      $('#otpVerify').click();
+      return;
+    }
     sendOtpCode();
+  });
+  $('#otpCode').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      $('#otpVerify').click();
+    }
   });
 
   $('#otpResend').addEventListener('click', function () {
