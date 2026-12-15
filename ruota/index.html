@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruota della Fortuna di Natale — CORE TECH Brescia</title>
+<meta name="description" content="Grande inaugurazione CORE TECH Brescia: con una spesa minima di 15€ gira la Ruota della Fortuna di Natale e vinci fantastici premi. 100% vincente, una sola partecipazione per persona.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#040d1c">
+<link rel="canonical" href="https://coretechbrescia.it/ruota">
+<meta property="og:title" content="GRANDE INAUGURAZIONE — Ruota della Fortuna di Natale">
+<meta property="og:description" content="Con una spesa minima di 15€, gira la ruota e vinci fantastici premi. 100% vincente! Una sola partecipazione per persona.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:url" content="https://coretechbrescia.it/ruota">
+<meta property="og:image" content="https://coretechbrescia.it/og/coretech-og.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ruota/ruota.css">
+<script src="/ruota/config.js"></script>
+<script src="/ruota/qrcode.js" defer></script>
+<script src="/ruota/sound.js" defer></script>
+<script src="/ruota/wheel.js" defer></script>
+<script src="/ruota/app.js" defer></script>
+</head>
+<body data-state="loading">
+
+<canvas id="snow" class="snow" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="/" aria-label="CORE TECH — home">
+    <span class="mark">C</span>
+    <span class="brand-name">CORE <i>TECH</i></span>
+  </a>
+  <div class="topbar-actions">
+    <a class="ghost-link" href="/">Torna al sito</a>
+    <button id="soundToggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Attiva l'audio">
+      <span class="icon-sound-off" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+      </span>
+      <span class="icon-sound-on" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg>
+      </span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow"><span class="dot"></span> CORE TECH · Brescia · Nuova apertura</p>
+    <h1 class="hero-title">
+      <span class="line-1" id="promoHeadline">GRANDE INAUGURAZIONE</span>
+      <span class="line-2" id="promoSub">RUOTA DELLA FORTUNA DI NATALE</span>
+    </h1>
+    <p class="hero-line" id="promoLine">Con una spesa minima di 15€, gira la ruota e vinci fantastici premi!</p>
+    <div class="badges">
+      <span class="badge-gold" id="promoBadge">100% VINCENTE!</span>
+      <span class="badge-note" id="promoNote">Una sola partecipazione per persona.</span>
+    </div>
+  </section>
+
+  <section class="stage-section">
+    <div class="stage-wrap">
+      <div class="wheel-stage" id="wheelStage" aria-label="Ruota della fortuna">
+        <div class="wheel-glow" aria-hidden="true"></div>
+        <div class="leds" id="leds" aria-hidden="true"></div>
+        <div class="wheel-rotor" id="rotor">
+          <svg id="wheelSvg" viewBox="0 0 1000 1000" role="img" aria-label="Ruota con otto premi"></svg>
+        </div>
+        <div class="pointer" id="pointer" aria-hidden="true">
+          <svg viewBox="0 0 120 150">
+            <defs>
+              <linearGradient id="ptrGold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff6dc"/><stop offset=".45" stop-color="#f0cd85"/>
+                <stop offset=".7" stop-color="#c9993f"/><stop offset="1" stop-color="#8d6423"/>
+              </linearGradient>
+            </defs>
+            <path d="M60 142 L18 34 Q60 3 102 34 Z" fill="url(#ptrGold)" stroke="#5d3f13" stroke-width="2"/>
+            <circle cx="60" cy="34" r="12" fill="#0b2038" stroke="#f5db9c" stroke-width="3"/>
+          </svg>
+        </div>
+        <button id="spinBtn" class="spin-btn" type="button" disabled aria-describedby="spinHint">
+          <span class="spin-label">GIRA</span>
+          <span class="spin-sub">e vinci</span>
+          <span class="spin-ring" aria-hidden="true"></span>
+        </button>
+        <p class="spin-hint" id="spinHint">Inserisci il codice ricevuto in negozio per attivare la ruota.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ pannello di accesso ============ -->
+  <section class="panel" id="entryPanel">
+    <div class="panel-head">
+      <h2>Partecipa ora</h2>
+      <p>Il codice monouso lo ricevi in negozio dopo un acquisto di almeno <strong id="minSpend">15,00 €</strong>.</p>
+    </div>
+    <form id="entryForm" novalidate>
+      <div class="field">
+        <label for="codeInput">Codice di partecipazione</label>
+        <input id="codeInput" name="code" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+               placeholder="XXXX-XXXX-XXXX" maxlength="16" required aria-describedby="codeHint">
+        <small id="codeHint">Lo trovi sul tagliando o nel QR mostrato dal personale.</small>
+      </div>
+      <div class="field">
+        <label for="phoneInput">Numero di telefono</label>
+        <input id="phoneInput" name="phone" type="tel" inputmode="tel" autocomplete="tel"
+               placeholder="333 123 4567" maxlength="20" required>
+        <small>Serve a verificare che ognuno partecipi una sola volta. Non inviamo SMS.</small>
+      </div>
+      <div class="consents">
+        <label class="check">
+          <input id="rulesCheck" type="checkbox" required>
+          <span>Ho letto e accetto il <a href="/ruota-regole" target="_blank" rel="noopener">regolamento</a> e l'<a href="/ruota-privacy" target="_blank" rel="noopener">informativa privacy</a>.</span>
+        </label>
+        <label class="check check-soft">
+          <input id="marketingCheck" type="checkbox">
+          <span>Desidero ricevere offerte e novità da CORE TECH (facoltativo, puoi revocarlo quando vuoi).</span>
+        </label>
+      </div>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <button class="cta" id="verifyBtn" type="submit">
+        <span>VERIFICA IL CODICE</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <div class="turnstile-slot" id="turnstileSlot"></div>
+      <p class="fineprint">Nessun acquisto aggiuntivo richiesto oltre alla spesa minima. I dati sono trattati solo per gestire la promozione.</p>
+    </form>
+    <div id="readyPanel" class="ready-box" hidden>
+      <p class="ready-kicker">Codice verificato</p>
+      <p class="ready-text">Partecipazione riservata a <strong id="readyPhone">—</strong>. Premi <strong>GIRA</strong> al centro della ruota: il premio viene deciso dal sistema e resta tuo anche se chiudi la pagina.</p>
+      <p class="fineprint">Hai già accettato regolamento e informativa privacy.</p>
+    </div>
+  </section>
+
+  <!-- ============ stato attività chiusa ============ -->
+  <section class="panel notice" id="closedPanel" hidden>
+    <h2 id="closedTitle">Attività conclusa</h2>
+    <p id="closedText">La Ruota della Fortuna di Natale è terminata. I buoni già vinti restano validi.</p>
+    <a class="cta cta-ghost" href="/">Torna al sito</a>
+    <div class="lookup-box">
+      <h3>Hai già vinto? Ritrova il tuo premio</h3>
+      <p>Inserisci il codice di ritiro ricevuto al momento del sorteggio e il numero di telefono usato per partecipare.</p>
+      <form class="lookup-form" id="lookupForm" novalidate>
+        <input id="lookupCode" name="lookupCode" aria-label="Codice di ritiro" autocomplete="off" spellcheck="false" placeholder="Codice di ritiro: CT-XXXXX-XXXXX" required>
+        <input id="lookupPhone" name="lookupPhone" aria-label="Numero di telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="Numero di telefono" required>
+        <button class="cta cta-primary" id="lookupBtn" type="submit">CERCA IL MIO PREMIO</button>
+      </form>
+      <div class="lookup-out" id="lookupOut" role="status" aria-live="polite" hidden></div>
+    </div>
+  </section>
+
+  <!-- ============ pannello vincita ============ -->
+  <section class="panel result-panel" id="resultPanel" hidden>
+    <div class="result-head">
+      <p class="result-kicker" id="resultKicker">COMPLIMENTI!</p>
+      <h2 id="resultTitle">HAI VINTO!</h2>
+      <p class="result-sub" id="resultSub">Il tuo premio è riservato in negozio.</p>
+    </div>
+    <div class="result-body">
+      <div class="result-media">
+        <img id="resultImage" alt="Premio vinto" width="480" height="480" loading="lazy">
+        <span class="super-flag" id="superFlag" hidden>SUPER PREMIO</span>
+      </div>
+      <div class="result-info">
+        <h3 id="resultPrize">Premio</h3>
+        <p id="resultDesc" class="muted"></p>
+        <dl class="result-facts">
+          <div><dt>Codice di ritiro</dt><dd id="resultCode">—</dd></div>
+          <div><dt>Valido fino al</dt><dd id="resultExpiry">—</dd></div>
+          <div><dt>Ritiro</dt><dd>Presso CORE TECH, Via Luigi Apollonio 15 — Brescia</dd></div>
+        </dl>
+        <p class="terms" id="resultTerms"></p>
+        <div class="result-actions">
+          <button class="cta" id="saveBtn" type="button">SALVA IL BUONO</button>
+          <button class="cta cta-ghost" id="showQrBtn" type="button">MOSTRA IL QR</button>
+        </div>
+        <p class="fineprint">Mostra il QR o il codice di ritiro al personale. Il premio può essere riscattato una sola volta.</p>
+      </div>
+      <div class="qr-box" id="qrBox">
+        <div id="qrcode" class="qr-canvas" aria-label="Codice QR del premio"></div>
+        <span class="qr-caption">Presenta questo QR in negozio</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ premi ============ -->
+  <section class="prizes" id="prizesSection">
+    <div class="section-head">
+      <p class="eyebrow"><span class="dot"></span> Gli otto premi in palio</p>
+      <h2>SCOPRI I PREMI</h2>
+      <p class="section-sub">Ogni codice valido vince un premio. Il Super Premio è il Maxi Cesto Natalizio.</p>
+    </div>
+    <div class="prize-grid" id="prizeGrid"></div>
+    <p class="prize-note" id="prizeNote">Le fotografie dei premi saranno aggiornate con gli scatti reali appena disponibili.</p>
+  </section>
+
+  <section class="rules-strip">
+    <div class="rules-card">
+      <h3>Come funziona</h3>
+      <ol>
+        <li>Fai un acquisto o una riparazione di almeno <strong id="minSpend2">15,00 €</strong> in un unico scontrino.</li>
+        <li>Il personale genera per te un codice monouso (anche QR).</li>
+        <li>Inserisci codice e numero di telefono, accetta il regolamento e gira la ruota.</li>
+        <li>Vinci sempre un premio: mostralo in negozio per ritirarlo.</li>
+      </ol>
+      <p class="rules-links">
+        <a href="/ruota-regole">Regolamento completo</a>
+        <a href="/ruota-privacy">Informativa privacy</a>
+        <a href="/ruota-privacy#diritti">I tuoi dati</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div>
+    <strong>CORE TECH</strong>
+    <span>Via Luigi Apollonio 15 — 25128 Brescia (BS)</span>
+    <span>P.IVA 01939010334 · 327 273 4276</span>
+  </div>
+  <div class="foot-links">
+    <a href="/">Sito</a><a href="/ruota-regole">Regolamento</a><a href="/ruota-privacy">Privacy</a><a href="/termini">Termini</a>
+  </div>
+</footer>
+
+<!-- ============ modale QR a schermo intero ============ -->
+<div class="modal" id="qrModal" hidden>
+  <div class="modal-card qr-full">
+    <button class="modal-x" id="qrModalClose" type="button" aria-label="Chiudi">×</button>
+    <p class="modal-kicker">Il tuo premio</p>
+    <h2 id="qrModalTitle">Premio</h2>
+    <div id="qrModalCanvas" class="qr-canvas qr-large"></div>
+    <p class="qr-code-text" id="qrModalCode">—</p>
+    <p class="qr-caption">Mostra questo QR alla cassa</p>
+  </div>
+</div>
+
+<!-- ============ overlay di sorteggio ============ -->
+<div class="spin-overlay" id="spinOverlay" hidden>
+  <div class="spin-overlay-inner">
+    <span class="pulse-dot"></span>
+    <p id="spinOverlayText">La ruota sta girando…</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+  // fallback minimale se il backend non risponde: la pagina resta leggibile
+  window.addEventListener('error', function () {}, { passive: true });
+</script>
+</body>
+</html>
