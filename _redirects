@@ -1,0 +1,9 @@
+# Cloudflare Pages — URL senza estensione per la Ruota della Fortuna
+/ruota /ruota.html 200
+/ruota/ /ruota.html 200
+/ruota-regole /ruota-regole.html 200
+/ruota-regole/ /ruota-regole.html 200
+/ruota-privacy /ruota-privacy.html 200
+/ruota-privacy/ /ruota-privacy.html 200
+/ruota-admin /ruota-admin.html 200
+/ruota-admin/ /ruota-admin.html 200
