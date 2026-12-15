@@ -110,7 +110,8 @@
           <form id="codeForm" class="form-grid">
             <label class="field"><span>Importo speso (€)</span><input id="codeSpend" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="15,00"><small>Spesa effettiva dello scontrino.</small></label>
             <label class="field"><span>Numero scontrino</span><input id="codeTicket" type="text" maxlength="40" required placeholder="es. 2026-0142"><small>Uno scontrino = un solo codice valido.</small></label>
-            <label class="field"><span>Telefono cliente (facoltativo)</span><input id="codePhone" type="tel" inputmode="tel" placeholder="333 123 4567"><small>Se inserito, il codice viene legato a questo numero.</small></label>
+            <label class="field"><span>Telefono cliente (obbligatorio)</span><input id="codePhone" type="tel" inputmode="tel" required placeholder="333 123 4567"><small>Il codice viene legato a questo numero: il cliente dovrà inserire lo stesso numero per partecipare.</small></label>
+            <label class="phone-confirm"><input id="codePhoneOk" type="checkbox" required><span>Ho verificato il numero del cliente (chiamata, WhatsApp o documento).</span></label>
             <label class="field"><span>Nota interna (facoltativa)</span><input id="codeNote" type="text" maxlength="120" placeholder="es. cliente abituale"></label>
             <p class="form-error" id="codeError" role="alert" hidden></p>
             <button class="btn btn-primary" id="codeSubmit" type="submit">Genera codice + QR</button>
