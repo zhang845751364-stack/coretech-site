@@ -838,7 +838,7 @@ const stage = document.getElementById('stage');
 const globe = document.getElementById('globe');
 const D = 9.6, CARD = 168;
 let R = 3.05, unit = 60;
-let dragging = false, moved = 0, idle = 0, lastPt = {x:0,y:0};
+let dragging = false, moved = 0, idle = 0, lastPt = {x:0,y:0}, downCard = null, tapOpenedAt = -1e9;
 
 /* otto vertici del cubo, normalizzati e inclinati: danno volume alla sfera */
 const BASE = [
@@ -878,10 +878,7 @@ const cards = SECTIONS.map((sec,i)=>{
     + '<div class="tag">' + sec.tag + '</div>'
     + '<b>' + sec.name + '</b>'
     + '<small>CORE TECH · BRESCIA</small>';
-  el.addEventListener('click', ()=>{
-    if (moved > 8) return;
-    openSheet(i);
-  });
+  el.dataset.i = String(i);
   globe.appendChild(el);
   return { el, base: BASE[i % BASE.length] };
 });
@@ -958,6 +955,7 @@ stage.addEventListener('pointerdown', e=>{
   if (openIdx >= 0) return;
   dragging = true; moved = 0; idle = 0;
   vy = 0; vx = 0;
+  downCard = e.target && e.target.closest ? e.target.closest('.s-card') : null;
   lastPt = { x:e.clientX, y:e.clientY };
   lastMoveT = e.timeStamp;
   stage.classList.add('dragging');
@@ -979,6 +977,12 @@ function endDrag(){
   dragging = false;
   stage.classList.remove('dragging');
   idle = 0;
+  const tapped = downCard;
+  downCard = null;
+  if (tapped && moved <= 8 && openIdx < 0){
+    const idx = Number(tapped.dataset.i);
+    if (idx >= 0 && SECTIONS[idx]){ tapOpenedAt = performance.now(); openSheet(idx); }
+  }
 }
 stage.addEventListener('pointerup', endDrag);
 stage.addEventListener('pointercancel', endDrag);
@@ -1151,7 +1155,14 @@ function closeSheet(){
 }
 document.getElementById('sheet-close').addEventListener('click', closeSheet);
 window.addEventListener('keydown', e=>{ if (e.key === 'Escape') closeSheet(); });
-stage.addEventListener('click', e=>{ if (openIdx >= 0 && e.target === stage) closeSheet(); });
+/* clic/tap fuori dal pannello: chiude. Il clic che ha appena aperto la scheda viene ignorato */
+document.addEventListener('click', e=>{
+  if (openIdx < 0) return;
+  if (performance.now() - tapOpenedAt < 400) return;
+  const t = e.target;
+  if (t && t.closest && (t.closest('.sheet') || t.closest('.topbar'))) return;
+  closeSheet();
+}, true);
 
 /* animazione */
 let t0 = performance.now(), last = t0;
