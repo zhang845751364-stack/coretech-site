@@ -102,6 +102,9 @@ code, .mono { font-family: var(--mono); }
 .field small { color: var(--muted); font-size: 12px; line-height: 1.45; }
 .phone-confirm { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); font-size: 13px; line-height: 1.45; padding: 2px 0 4px; }
 .phone-confirm input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: #d9b25f; flex: 0 0 auto; }
+.otp-box { border: 1px solid rgba(217, 178, 95, .32); border-radius: 14px; background: rgba(217, 178, 95, .06); padding: 14px; display: grid; gap: 12px; }
+.otp-box .btn-row { margin-top: 2px; }
+.otp-box .hint a { color: #e7c987; text-decoration: underline; }
 .field-btn { justify-content: flex-end; }
 .field input, .field select, .field textarea, select, input[type="search"], input[type="text"], input[type="number"], input[type="tel"], input[type="email"], input[type="password"], input[type="datetime-local"] {
   width: 100%;
