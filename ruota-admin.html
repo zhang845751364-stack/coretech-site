@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Backoffice — Ruota della Fortuna | CORE TECH</title>
+<link rel="icon" href="/ruota/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ruota/admin.css">
+</head>
+<body>
+
+<!-- ===================== accesso ===================== -->
+<div class="login-shell" id="loginView" hidden>
+  <div class="login-card">
+    <div class="login-brand"><span class="brand-mark">C</span><strong>CORE <i>TECH</i></strong></div>
+    <h1>Backoffice Ruota</h1>
+    <p class="login-sub">Area riservata al personale. Ruota della Fortuna di Natale — Grande Inaugurazione.</p>
+    <form id="loginForm" autocomplete="on">
+      <label class="field">
+        <span>Email</span>
+        <input id="loginEmail" type="email" name="email" autocomplete="username" required placeholder="nome@coretechbrescia.it">
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input id="loginPassword" type="password" name="password" autocomplete="current-password" required minlength="8" placeholder="••••••••">
+      </label>
+      <p class="form-error" id="loginError" role="alert" hidden></p>
+      <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entra nel backoffice</button>
+    </form>
+    <p class="login-note">Accesso registrato nel log di sicurezza. Se hai dimenticato la password, contatta il titolare.</p>
+    <a class="login-back" href="/ruota">← Torna alla pagina dell’attività</a>
+  </div>
+</div>
+
+<!-- ===================== applicazione ===================== -->
+<div class="app" id="appView" hidden>
+  <aside class="side" id="sideNav">
+    <div class="side-brand">
+      <span class="brand-mark">C</span>
+      <div><strong>CORE <i>TECH</i></strong><small>Backoffice Ruota</small></div>
+    </div>
+    <nav class="side-nav" aria-label="Sezioni del backoffice">
+      <button class="nav-item is-active" data-tab="dashboard" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg><span>Dashboard</span></button>
+      <button class="nav-item" data-tab="codici" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12v7H2z"/><path d="M5 5V3h6v2"/></svg><span>Codici</span></button>
+      <button class="nav-item" data-tab="premi" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="6" width="12" height="8"/><path d="M2 9h12M8 6v8M8 6c-3 0-4-4-1-4 2 0 1 4 1 4zm0 0c3 0 4-4 1-4-2 0-1 4-1 4z"/></svg><span>Premi</span></button>
+      <button class="nav-item" data-tab="riscatto" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5 8.5l2 2 4-4.5"/></svg><span>Riscatto</span></button>
+      <button class="nav-item" data-tab="partecipanti" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><path d="M1.5 14c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4"/><circle cx="11.5" cy="5" r="2"/><path d="M10 9.5c2.5 0 4.5 1.5 4.5 4"/></svg><span>Partecipanti</span></button>
+      <button class="nav-item" data-tab="impostazioni" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.2 3.2l1.4 1.4M11.4 11.4l1.4 1.4M12.8 3.2l-1.4 1.4M4.6 11.4L3.2 12.8"/></svg><span>Impostazioni</span></button>
+      <button class="nav-item" data-tab="test" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4v4l2.5 7a1.5 1.5 0 0 1-1.4 2h-6.2A1.5 1.5 0 0 1 3.5 13L6 6V2z"/><path d="M4.8 10h6.4"/></svg><span>Modalità test</span></button>
+      <button class="nav-item" data-tab="registro" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12"/><path d="M5.5 5h5M5.5 8h5M5.5 11h3"/></svg><span>Registro</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-status" id="sideStatus">
+        <span class="dot"></span><span id="sideStatusText">—</span>
+      </div>
+      <p id="sideAdmin">—</p>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Esci</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title">
+        <button class="btn btn-ghost btn-icon side-toggle" id="sideToggle" type="button" aria-label="Apri il menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSub">Panoramica dell’attività</p>
+        </div>
+      </div>
+      <div class="topbar-tools">
+        <span class="chip chip-test" id="testChip" hidden>MODALITÀ TEST ATTIVA</span>
+        <span class="chip" id="statusChip">—</span>
+        <button class="btn btn-ghost btn-sm" id="refreshBtn" type="button">Aggiorna</button>
+      </div>
+    </div>
+
+    <!-- ============ dashboard ============ -->
+    <section class="view is-active" id="view-dashboard" data-view="dashboard">
+      <div class="notice-stack" id="dashWarnings"></div>
+      <div class="kpi-grid" id="dashKpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Budget dell’attività</h2><span class="muted" id="dashBudgetLabel">—</span></div>
+          <div class="budget-bar"><div class="budget-fill" id="dashBudgetBar"></div></div>
+          <div class="budget-legend" id="dashBudgetLegend"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Andamento ultimi 14 giorni</h2><span class="muted">partecipazioni / spesa</span></div>
+          <div class="bars" id="dashChart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Premi: previsto vs reale</h2><span class="muted" id="dashMeta"></span></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Premio</th><th>Probabilità</th><th>Vinti</th><th>Reale</th><th>Riscattati</th><th>Magazzino</th><th>Costo residuo</th></tr></thead>
+            <tbody id="dashPrizeBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ codici ============ -->
+    <section class="view" id="view-codici" data-view="codici">
+      <div class="grid-2 grid-code">
+        <div class="card">
+          <div class="card-head"><h2>Nuovo codice monouso</h2><span class="muted">Uso in cassa</span></div>
+          <form id="codeForm" class="form-grid">
+            <label class="field"><span>Importo speso (€)</span><input id="codeSpend" type="number" inputmode="decimal" min="0" step="0.01" required placeholder="15,00"><small>Spesa effettiva dello scontrino.</small></label>
+            <label class="field"><span>Numero scontrino</span><input id="codeTicket" type="text" maxlength="40" required placeholder="es. 2026-0142"><small>Uno scontrino = un solo codice valido.</small></label>
+            <label class="field"><span>Telefono cliente (facoltativo)</span><input id="codePhone" type="tel" inputmode="tel" placeholder="333 123 4567"><small>Se inserito, il codice viene legato a questo numero.</small></label>
+            <label class="field"><span>Nota interna (facoltativa)</span><input id="codeNote" type="text" maxlength="120" placeholder="es. cliente abituale"></label>
+            <p class="form-error" id="codeError" role="alert" hidden></p>
+            <button class="btn btn-primary" id="codeSubmit" type="submit">Genera codice + QR</button>
+          </form>
+        </div>
+        <div class="card code-result" id="codeResult" hidden>
+          <div class="card-head"><h2>Codice pronto</h2><button class="btn btn-ghost btn-sm" id="codeResultClose" type="button">Chiudi</button></div>
+          <p class="muted" id="codeResultMeta"></p>
+          <div class="qr-big" id="codeQr"></div>
+          <div class="code-big" id="codeValue">—</div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="codePrint" type="button">Stampa 80mm</button>
+            <button class="btn btn-ghost" id="codeWa" type="button">Invia WhatsApp</button>
+            <button class="btn btn-ghost" id="codeFull" type="button">Schermo intero</button>
+            <button class="btn btn-ghost" id="codeNew" type="button">Nuovo codice</button>
+          </div>
+          <p class="hint">Stampa 80mm: seleziona la stampante termica e la carta da 80 mm. WhatsApp apre la chat con il messaggio già scritto: controlla e premi Invio. Il codice vale una sola volta.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Codici emessi</h2>
+          <div class="filters">
+            <select id="codeStatus" aria-label="Filtra per stato">
+              <option value="all">Tutti</option>
+              <option value="unused">Non usati</option>
+              <option value="used">Usati</option>
+              <option value="revoked">Annullati</option>
+            </select>
+            <input id="codeSearch" type="search" placeholder="Codice, scontrino o telefono">
+            <button class="btn btn-ghost btn-sm" id="codeFilterBtn" type="button">Filtra</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Codice</th><th>Creato</th><th>Scontrino</th><th>Spesa</th><th>Telefono</th><th>Scadenza</th><th>Stato</th><th></th></tr></thead>
+            <tbody id="codesBody"></tbody>
+          </table>
+        </div>
+        <div class="card-foot"><button class="btn btn-ghost btn-sm" id="codesMore" type="button" hidden>Mostra altri</button></div>
+      </div>
+    </section>
+
+    <!-- ============ premi ============ -->
+    <section class="view" id="view-premi" data-view="premi">
+      <div class="notice-stack" id="prizeWarnings"></div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Premi in gioco</h2>
+          <div class="filters">
+            <span class="chip" id="weightChip">Somma: —</span>
+            <button class="btn btn-primary btn-sm" id="prizeNew" type="button">Nuovo premio</button>
+          </div>
+        </div>
+        <div class="prize-grid" id="prizeGrid"></div>
+        <div class="card-foot"><p class="hint">Le probabilità si esprimono in percentuale; la somma dei premi attivi deve essere 100%. Le immagini caricate richiedono il bucket R2: in alternativa incolla un URL pubblico.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ riscatto ============ -->
+    <section class="view" id="view-riscatto" data-view="riscatto">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Riscatta un premio</h2><span class="muted">QR o codice di ritiro</span></div>
+          <form id="redeemForm" class="form-grid">
+            <label class="field"><span>Codice di ritiro</span><input id="redeemCode" type="text" required placeholder="CT-XXXXX-XXXXX" autocomplete="off"></label>
+            <p class="form-error" id="redeemError" role="alert" hidden></p>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="submit">Cerca premio</button>
+              <button class="btn btn-ghost" id="scanBtn" type="button">Scansiona QR</button>
+            </div>
+          </form>
+          <div class="scan-wrap" id="scanWrap" hidden>
+            <video id="scanVideo" playsinline muted></video>
+            <div class="scan-frame"></div>
+            <button class="btn btn-ghost btn-sm" id="scanStop" type="button">Chiudi scanner</button>
+            <p class="hint" id="scanHint">Inquadra il QR del cliente.</p>
+          </div>
+          <div class="redeem-result" id="redeemResult" hidden></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Da riscattare</h2><span class="muted" id="pendingLabel">—</span></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Premio</th><th>Codice</th><th>Vinto</th><th>Scadenza</th><th></th></tr></thead>
+              <tbody id="pendingBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ partecipanti ============ -->
+    <section class="view" id="view-partecipanti" data-view="partecipanti">
+      <div class="card">
+        <div class="card-head">
+          <h2>Partecipazioni</h2>
+          <div class="filters">
+            <select id="winStatus" aria-label="Filtra per stato">
+              <option value="all">Tutti</option>
+              <option value="won">Da riscattare</option>
+              <option value="redeemed">Riscattati</option>
+              <option value="expired">Scaduti</option>
+            </select>
+            <input id="winSearch" type="search" placeholder="Codice, telefono o scontrino">
+            <button class="btn btn-ghost btn-sm" id="winFilterBtn" type="button">Filtra</button>
+            <button class="btn btn-ghost btn-sm" id="csvBtn" type="button">Esporta CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Data</th><th>Telefono</th><th>Scontrino</th><th>Spesa</th><th>Premio</th><th>Codice ritiro</th><th>Stato</th><th>Riscattato</th></tr></thead>
+            <tbody id="winsBody"></tbody>
+          </table>
+        </div>
+        <div class="card-foot">
+          <p class="hint">I numeri di telefono sono memorizzati normalizzati e mostrati in forma mascherata. I record non sono cancellabili dal backoffice: servono a garantire il limite “una partecipazione per persona”. Per richieste GDPR usa la sezione Registro.</p>
+          <button class="btn btn-ghost btn-sm" id="winsMore" type="button" hidden>Mostra altri</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ impostazioni ============ -->
+    <section class="view" id="view-impostazioni" data-view="impostazioni">
+      <div class="notice-stack" id="settingsNotice"></div>
+      <form id="settingsForm">
+        <div class="card">
+          <div class="card-head"><h2>Stato dell’attività</h2><span class="chip" id="lockChip">—</span></div>
+          <div class="form-grid cols-3">
+            <label class="field"><span>Stato</span>
+              <select id="setStatus">
+                <option value="draft">Bozza — sorteggio chiuso al pubblico</option>
+                <option value="live">Attiva — sorteggio aperto</option>
+                <option value="closed">Chiusa — solo consultazione e riscatto</option>
+              </select>
+              <small>“Attiva” richiede regolamento bloccato e probabilità al 100%.</small>
+            </label>
+            <label class="field"><span>Inizio</span><input id="setStartsAt" type="datetime-local"></label>
+            <label class="field"><span>Fine</span><input id="setEndsAt" type="datetime-local"></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="lockBtn" type="button">Blocca regolamento e premi</button>
+            <button class="btn btn-ghost" id="unlockBtn" type="button">Sblocca regolamento…</button>
+          </div>
+          <p class="hint" id="lockHint"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Regole e parametri</h2></div>
+          <div class="form-grid cols-3">
+            <label class="field wide"><span>Nome attività</span><input id="setEventName" type="text" maxlength="120"></label>
+            <label class="field"><span>Spesa minima (€)</span><input id="setMinSpend" type="number" min="0" step="0.01"></label>
+            <label class="field"><span>Partecipazioni per persona</span><input id="setMaxPart" type="number" min="1" max="5" step="1"></label>
+            <label class="field"><span>Validità codice (ore)</span><input id="setCodeHours" type="number" min="1" max="720" step="1"></label>
+            <label class="field"><span>Validità premio (giorni)</span><input id="setRedeemDays" type="number" min="1" max="365" step="1"></label>
+            <label class="field"><span>Budget totale (€)</span><input id="setBudget" type="number" min="0" step="0.01"></label>
+            <label class="field"><span>Soglia scorte basse</span><input id="setLowStock" type="number" min="0" step="1"></label>
+            <label class="field"><span>Scorte esaurite</span>
+              <select id="setStockPolicy">
+                <option value="fallback">Riassegna al premio di riserva</option>
+                <option value="block">Blocca il sorteggio</option>
+              </select>
+            </label>
+            <label class="field"><span>Premio di riserva</span><select id="setFallback"></select></label>
+            <label class="field"><span>Conservazione dati (mesi)</span><input id="setRetain" type="number" min="1" max="120" step="1"></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Testi pubblici</h2><span class="muted">Regolamento, privacy, condizioni buoni</span></div>
+          <div class="form-grid">
+            <label class="field"><span>Regolamento (pagina /ruota-regole)</span><textarea id="setRules" rows="10"></textarea></label>
+            <label class="field"><span>Informativa privacy (pagina /ruota-privacy)</span><textarea id="setPrivacy" rows="10"></textarea></label>
+            <label class="field"><span>Condizioni generali dei buoni</span><textarea id="setTerms" rows="3"></textarea></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Ingressi in home page</h2><span class="muted">Banner, modale, voce di menu</span></div>
+          <div class="form-grid cols-3">
+            <label class="switch"><input id="setEntries" type="checkbox"><span>Mostra gli ingressi sul sito</span></label>
+            <label class="switch"><input id="setModal" type="checkbox"><span>Modale natalizia in home</span></label>
+            <label class="switch"><input id="setBanner" type="checkbox"><span>Banner in home</span></label>
+            <label class="switch"><input id="setTheme" type="checkbox"><span>Tema natalizio sulla ruota</span></label>
+            <label class="switch"><input id="setTestMode" type="checkbox"><span>Modalità test disponibile</span></label>
+          </div>
+          <div class="form-grid cols-3">
+            <label class="field"><span>Testo piccolo sopra il titolo</span><input id="setPromoHeadline" type="text" maxlength="120"></label>
+            <label class="field"><span>Titolo</span><input id="setPromoSub" type="text" maxlength="120"></label>
+            <label class="field"><span>Riga descrittiva</span><input id="setPromoLine" type="text" maxlength="160"></label>
+            <label class="field"><span>Badge</span><input id="setPromoBadge" type="text" maxlength="60"></label>
+            <label class="field"><span>Nota</span><input id="setPromoNote" type="text" maxlength="100"></label>
+            <label class="field"><span>Testo pulsante</span><input id="setPromoCta" type="text" maxlength="40"></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Dopo l’attività</h2></div>
+          <div class="form-grid">
+            <label class="field"><span>Titolo pagina chiusa</span><input id="setClosedTitle" type="text" maxlength="120"></label>
+            <label class="field"><span>Testo pagina chiusa</span><textarea id="setClosedText" rows="3"></textarea></label>
+          </div>
+          <div class="form-grid">
+            <label class="field"><span>Turnstile — site key</span><input id="setTurnstileSite" type="text" maxlength="120" placeholder="0x4AAAA…"></label>
+            <p class="hint">Il secret di Turnstile non si salva nel database: si imposta sul Worker con <b>wrangler secret put TURNSTILE_SECRET</b>.</p>
+          </div>
+        </div>
+
+        <div class="sticky-actions">
+          <p class="form-error" id="settingsError" role="alert" hidden></p>
+          <button class="btn btn-primary" id="settingsSave" type="submit">Salva impostazioni</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ test ============ -->
+    <section class="view" id="view-test" data-view="test">
+      <div class="notice notice-warn">
+        <strong>Modalità test.</strong> I sorteggi di prova usano codici e scorte separati: non consumano premi reali, non entrano nelle statistiche e non modificano il budget. Non mostrare questa sezione ai clienti.
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Prova le animazioni</h2><span class="muted">Nessuna scrittura sul database</span></div>
+          <div class="test-wheel">
+            <div class="wheel-stage" id="wheelStage">
+              <div class="wheel-glow" aria-hidden="true"></div>
+              <div class="leds" id="leds" aria-hidden="true"></div>
+              <div class="wheel-rotor" id="rotor">
+                <svg id="wheelSvg" viewBox="0 0 1000 1000" role="img" aria-label="Anteprima ruota"></svg>
+              </div>
+              <div class="pointer" aria-hidden="true">
+                <svg viewBox="0 0 120 150"><path d="M60 142 L18 34 Q60 3 102 34 Z" fill="#f0cd85" stroke="#5d3f13" stroke-width="2"/><circle cx="60" cy="34" r="12" fill="#0b2038" stroke="#f5db9c" stroke-width="3"/></svg>
+              </div>
+              <span class="test-gira">GIRA</span>
+            </div>
+          </div>
+          <div class="form-grid cols-2">
+            <label class="field"><span>Premio da mostrare</span><select id="simPrize"></select></label>
+            <div class="field field-btn"><span>&nbsp;</span><button class="btn btn-primary" id="simBtn" type="button">Simula sorteggio</button></div>
+          </div>
+          <p class="hint" id="simResult">Scegli un premio e osserva l’animazione, compreso il trattamento del Super Premio.</p>
+          <div class="btn-row">
+            <button class="btn btn-ghost btn-sm" id="simSound" type="button">Prova i suoni</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Sorteggio di prova completo</h2><span class="muted">Codici test isolati</span></div>
+          <div class="btn-row"><button class="btn btn-ghost" id="testCodeBtn" type="button">Genera codice di test</button><span class="code-inline" id="testCodeValue">—</span></div>
+          <form id="testDrawForm" class="form-grid">
+            <label class="field"><span>Codice di test</span><input id="testDrawCode" type="text" required placeholder="XXXX-XXXX-XXXX"></label>
+            <label class="field"><span>Telefono di prova</span><input id="testDrawPhone" type="tel" required placeholder="333 000 0000"></label>
+            <p class="form-error" id="testDrawError" role="alert" hidden></p>
+            <button class="btn btn-primary" type="submit">Esegui sorteggio di prova</button>
+          </form>
+          <div class="test-result" id="testResult" hidden></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Scorte di prova</h2><span class="muted">Solo per simulazioni</span></div>
+          <div class="table-wrap">
+            <table class="table"><thead><tr><th>Premio</th><th>Scorte test</th><th>Imposta</th></tr></thead><tbody id="testStockBody"></tbody></table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Strumenti di collaudo</h2></div>
+          <div class="form-grid">
+            <label class="field"><span>Scadenza codice (retrodata)</span><input id="testExpireCode" type="text" placeholder="XXXX-XXXX-XXXX"></label>
+            <div class="btn-row"><button class="btn btn-ghost" id="testExpireCodeBtn" type="button">Rendi scaduto il codice</button></div>
+            <label class="field"><span>Scadenza premio (retrodata)</span><input id="testExpireWin" type="text" placeholder="CT-XXXXX-XXXXX"></label>
+            <div class="btn-row"><button class="btn btn-ghost" id="testExpireWinBtn" type="button">Rendi scaduto il premio</button></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="testResetLimits" type="button">Azzera i limiti di frequenza</button>
+          </div>
+          <p class="hint">Il reset dei limiti è utile dopo molte prove in negozio; non tocca codici né vincite.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ registro ============ -->
+    <section class="view" id="view-registro" data-view="registro">
+      <div class="card">
+        <div class="card-head">
+          <h2>Registro operazioni</h2>
+          <div class="filters">
+            <select id="logAction" aria-label="Filtra per azione">
+              <option value="">Tutte le azioni</option>
+              <option value="code_create">Codice creato</option>
+              <option value="code_revoke">Codice annullato</option>
+              <option value="redeem">Riscatto</option>
+              <option value="rules_lock">Regolamento bloccato</option>
+              <option value="rules_unlock">Regolamento sbloccato</option>
+              <option value="settings_update">Impostazioni modificate</option>
+              <option value="prize_update">Premio modificato</option>
+              <option value="login_failed">Accesso fallito</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="logFilterBtn" type="button">Filtra</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Quando</th><th>Operatore</th><th>Azione</th><th>Oggetto</th><th>Dettagli</th><th>IP (hash)</th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Richieste sui dati personali</h2><span class="muted">Accesso / cancellazione (GDPR)</span></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Ricevuta</th><th>Telefono</th><th>Tipo</th><th>Stato</th><th>Elaborata</th><th></th></tr></thead>
+            <tbody id="dataReqBody"></tbody>
+          </table>
+        </div>
+        <p class="hint">La cancellazione effettiva dei dati personali deve essere eseguita con un intervento tecnico sul database, conservando i dati aggregati necessari alla rendicontazione dell’attività.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root" role="status" aria-live="polite"></div>
+
+<script src="/ruota/qrcode.js"></script>
+<script src="/ruota/config.js"></script>
+<script src="/ruota/sound.js"></script>
+<script src="/ruota/wheel.js"></script>
+<script src="/ruota/admin.js?v=20261215-2"></script>
+</body>
+</html>
