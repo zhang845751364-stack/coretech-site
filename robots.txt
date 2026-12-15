@@ -2,9 +2,10 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin.html
+Disallow: /ruota-admin
+Disallow: /ruota-admin/
 Disallow: /anteprima
 Disallow: /soci
 Disallow: /area-cliente
-Disallow: /tessera
 
 Sitemap: https://coretechbrescia.it/sitemap.xml
