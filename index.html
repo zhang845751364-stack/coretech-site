@@ -249,7 +249,7 @@
   #sc-3d .stage,#sc-3d .globe{touch-action:none;overscroll-behavior:contain}
   body[data-mode="3d"]{overscroll-behavior:none;overflow:hidden}
   .s-card{backface-visibility:hidden}
-  .s-dot{box-shadow:0 0 8px rgba(150,195,255,.95),0 0 18px rgba(90,150,255,.42);position:absolute;left:50%;top:50%;width:3.5px;height:3.5px;border-radius:50%;background:#a8c9ff;margin:-1.5px 0 0 -1.5px;will-change:transform,opacity}
+  .s-dot{box-shadow:0 0 8px rgba(150,195,255,.95),0 0 18px rgba(90,150,255,.42);position:absolute;left:50%;top:50%;width:3.5px;height:3.5px;border-radius:50%;background:#a8c9ff;margin:-1.5px 0 0 -1.5px;will-change:transform,opacity;pointer-events:none}
   .s-dot.hi{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:#eef5ff;box-shadow:0 0 10px rgba(220,238,255,.98),0 0 24px rgba(120,178,255,.6)}
   .s-card{position:absolute;left:50%;top:50%;width:168px;height:168px;margin:-84px 0 0 -84px;border-radius:16px;padding:15px 15px 13px;
     background:linear-gradient(140deg,#07162f 0%,#0d346b 62%,#1554a0 100%);color:#fff;border:1px solid rgba(159,198,255,.38);
@@ -288,17 +288,44 @@
   @media(max-width:560px){ body[data-mode="3d"] .stage{height:calc(100vh - 64px);height:calc(100dvh - 64px)} }
   body[data-mode="3d"] .stage-note{background:rgba(255,255,255,.08);color:#b9cde6;backdrop-filter:blur(8px)}
 
-  /* carte chiare, senza bordo */
+  /* carte in vetro scuro: coerenti con la scena notturna */
   body[data-mode="3d"] .s-card{
-    background:linear-gradient(160deg,#ffffff 0%,#eef5ff 100%);color:#07162f;border:0;
-    box-shadow:0 26px 50px rgba(2,10,26,.45),0 2px 0 rgba(255,255,255,.6) inset;
+    background:
+      linear-gradient(158deg,rgba(22,52,98,.94) 0%,rgba(9,26,56,.96) 52%,rgba(15,54,108,.92) 100%);
+    color:#eaf3ff;border:1px solid rgba(126,182,255,.46);border-radius:14px;overflow:hidden;
+    box-shadow:
+      0 20px 44px rgba(2,8,20,.55),
+      0 0 26px rgba(56,126,236,.20),
+      0 1px 0 rgba(196,222,255,.16) inset,
+      0 0 0 1px rgba(8,24,48,.55) inset;
   }
-  body[data-mode="3d"] .s-card:hover{box-shadow:0 30px 60px rgba(2,10,26,.55),0 0 0 3px rgba(112,167,255,.35)}
-  body[data-mode="3d"] .s-card .n{color:#4387ee}
-  body[data-mode="3d"] .s-card .rule{background:#4387ee}
-  body[data-mode="3d"] .s-card .tag{color:#7c8ea4}
-  body[data-mode="3d"] .s-card b{color:#07162f}
-  body[data-mode="3d"] .s-card small{color:#9db0c6}
+  body[data-mode="3d"] .s-card::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:46%;pointer-events:none;
+    background:linear-gradient(180deg,rgba(140,192,255,.15) 0%,rgba(140,192,255,0) 100%);
+  }
+  body[data-mode="3d"] .s-card::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(90deg,rgba(168,212,255,.7),rgba(168,212,255,0)) left top/18px 1px no-repeat,
+      linear-gradient(180deg,rgba(168,212,255,.7),rgba(168,212,255,0)) left top/1px 18px no-repeat,
+      linear-gradient(270deg,rgba(168,212,255,.7),rgba(168,212,255,0)) right bottom/18px 1px no-repeat,
+      linear-gradient(0deg,rgba(168,212,255,.7),rgba(168,212,255,0)) right bottom/1px 18px no-repeat;
+  }
+  body[data-mode="3d"] .s-card:hover{
+    border-color:rgba(168,208,255,.9);
+    box-shadow:0 24px 54px rgba(2,8,20,.6),0 0 38px rgba(70,140,255,.42),0 1px 0 rgba(196,222,255,.24) inset;
+  }
+  body[data-mode="3d"] .s-card .n{color:#8fc0ff}
+  body[data-mode="3d"] .s-card .rule{background:linear-gradient(90deg,#8fc0ff,rgba(143,192,255,0))}
+  body[data-mode="3d"] .s-card .tag{color:rgba(186,212,244,.62)}
+  body[data-mode="3d"] .s-card b{color:#f2f8ff;font-size:16.5px;line-height:1.05;text-shadow:0 1px 10px rgba(120,180,255,.3)}
+  body[data-mode="3d"] .s-card small{color:rgba(172,202,236,.6);margin-top:6px}
+  .fx-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  /* quando la scheda è aperta, la scena si scurisce: la scheda diventa un vero modal */
+  body[data-mode="3d"] .stage:has(.sheet.open)::before{
+    content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+    background:radial-gradient(70% 60% at 50% 50%,rgba(3,10,24,.35) 0%,rgba(2,8,20,.72) 100%);
+  }
 
 </style>
 </head>
@@ -870,6 +897,28 @@ let M = mul(matY(0.55), matX(-0.06));
 let vy = 0, vx = 0;
 const clampV = v => Math.max(-7, Math.min(7, v));
 
+/* strato sci-fi: anelli orbitali + costellazioni (canvas sotto le carte) */
+const fx = document.createElement('canvas');
+fx.className = 'fx-layer';
+globe.insertBefore(fx, globe.firstChild);
+const fxc = fx.getContext('2d');
+let fxW = 0, fxH = 0, fxDpr = 1;
+function resizeFx(){
+  const w = globe.clientWidth, h = globe.clientHeight;
+  if (!w || !h) return;
+  fxDpr = Math.min(2, window.devicePixelRatio || 1);
+  fxW = w; fxH = h;
+  fx.width = Math.round(w * fxDpr);
+  fx.height = Math.round(h * fxDpr);
+  fxc.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+}
+const c60 = Math.cos(60 * Math.PI/180), s60 = Math.sin(60 * Math.PI/180);
+const rings = [
+  { u:[1,0,0], v:[0,0,1], r:1.20, a:0.20 },                       // equatore
+  { u:[c60,0,-s60], v:[0,1,0], r:1.30, a:0.14 },                  // orbita inclinata
+  { u:[c60*0.5, s60*0.5, -s60*0.5], v:[0,1,0], r:1.06, a:0.10 }   // orbita interna
+];
+
 /* crea i riquadri */
 const cards = SECTIONS.map((sec,i)=>{
   const el = document.createElement('div');
@@ -901,9 +950,89 @@ const dots = [];
   }
 })();
 
+/* costellazioni: coppie di punti vicini, calcolate una volta sola (le posizioni ruotano insieme) */
+const links = [];
+(function makeLinks(){
+  const maxD2 = 0.085;   // distanza al quadrato: ~0.29 sul raggio 1
+  for (let i=0;i<dots.length;i++){
+    for (let j=i+1;j<dots.length;j++){
+      const a = dots[i].p, b = dots[j].p;
+      const dx=a[0]-b[0], dy=a[1]-b[1], dz=a[2]-b[2];
+      if (dx*dx+dy*dy+dz*dz < maxD2) links.push([i,j]);
+    }
+  }
+})();
+
+/* disegno: anelli orbitali + linee di costellazione */
+function drawFx(pj, R){
+  if (!fxW || !fxH) return;
+  const cx = fxW/2, cy = fxH/2;
+  fxc.clearRect(0, 0, fxW, fxH);
+
+  // anelli orbitali
+  fxc.lineWidth = 1;
+  for (const rg of rings){
+    fxc.beginPath();
+    for (let k=0;k<=128;k++){
+      const th = k/128*Math.PI*2, ct = Math.cos(th), st = Math.sin(th);
+      const p = [
+        (rg.u[0]*ct + rg.v[0]*st) * rg.r * R,
+        (rg.u[1]*ct + rg.v[1]*st) * rg.r * R,
+        (rg.u[2]*ct + rg.v[2]*st) * rg.r * R
+      ];
+      const pr = project(p);
+      const x = cx + pr.x*unit, y = cy + pr.y*unit;
+      if (k === 0) fxc.moveTo(x, y); else fxc.lineTo(x, y);
+    }
+    fxc.strokeStyle = 'rgba(126,180,255,' + rg.a + ')';
+    fxc.stroke();
+  }
+
+  // scia luminosa che percorre l'orbita esterna
+  const sweep = (performance.now() * 0.00022) % (Math.PI*2);
+  const rg0 = rings[0];
+  fxc.beginPath();
+  for (let k=0;k<=18;k++){
+    const th = sweep + 0.62*k/18, ct = Math.cos(th), st = Math.sin(th);
+    const pr = project([
+      (rg0.u[0]*ct + rg0.v[0]*st) * rg0.r * R,
+      (rg0.u[1]*ct + rg0.v[1]*st) * rg0.r * R,
+      (rg0.u[2]*ct + rg0.v[2]*st) * rg0.r * R
+    ]);
+    const x = cx + pr.x*unit, y = cy + pr.y*unit;
+    if (k === 0) fxc.moveTo(x, y); else fxc.lineTo(x, y);
+  }
+  fxc.lineWidth = 1.5;
+  fxc.strokeStyle = 'rgba(198,228,255,.55)';
+  fxc.stroke();
+
+  // linee di costellazione, raggruppate per luminosità (meno cambi di stato)
+  const buckets = [[], [], [], [], []];
+  for (let k=0;k<links.length;k++){
+    const A = pj[links[k][0]], B = pj[links[k][1]];
+    const t = (((A.z + B.z) / 2) + R) / (2*R);
+    if (t < 0.22) continue;
+    const bi = Math.min(4, Math.max(0, Math.floor((t - 0.22) / 0.78 * 5)));
+    buckets[bi].push(cx + A.x, cy + A.y, cx + B.x, cy + B.y);
+  }
+  fxc.lineWidth = 0.85;
+  for (let b=0;b<buckets.length;b++){
+    const arr = buckets[b];
+    if (!arr.length) continue;
+    fxc.strokeStyle = 'rgba(126,180,255,' + (0.05 + b*0.065).toFixed(3) + ')';
+    fxc.beginPath();
+    for (let k=0;k<arr.length;k+=4){
+      fxc.moveTo(arr[k], arr[k+1]);
+      fxc.lineTo(arr[k+2], arr[k+3]);
+    }
+    fxc.stroke();
+  }
+}
+
 function resizeGlobe(){
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
+  resizeFx();
   R = w < 560 ? 2.05 : 3.05;
   unit = w < 560 ? Math.min(w*1.30, h*1.70)/(2*(R + 1.12))
                  : Math.min(w*1.0, h*0.96)/(2*(R + 1.28));
@@ -1207,15 +1336,19 @@ function frame(now){
     c.el.style.pointerEvents = (!isOpen && openIdx < 0 && t > 0.55) ? 'auto' : 'none';
   });
 
-  dots.forEach(d=>{
+  const pj = new Array(dots.length);
+  dots.forEach((d, i)=>{
     const pr = project(d.p.map(v=>v*R));
     const t = Math.max(0, Math.min(1, (pr.z + R) / (2*R)));
+    pj[i] = { x:pr.x*unit, y:pr.y*unit, z:pr.z, s:pr.s };
     // scintillio: ogni punto pulsa con fase e velocità proprie
     const tw = 0.80 + 0.40 * Math.sin(now*0.0017*d.sp + d.ph);
-    const k = d.hi ? 1.16 : 1;
-    d.el.style.transform = 'translate3d(' + (pr.x*unit).toFixed(1) + 'px,' + (pr.y*unit).toFixed(1) + 'px,0) scale(' + ((0.72 + pr.s*0.52) * k).toFixed(2) + ')';
-    d.el.style.opacity = Math.min(1, (0.18 + 0.72 * Math.pow(t, 1.12)) * tw * k).toFixed(3);
+    const k = d.hi ? 1.2 : 1;
+    d.el.style.transform = 'translate3d(' + pj[i].x.toFixed(1) + 'px,' + pj[i].y.toFixed(1) + 'px,0) scale(' + ((0.74 + pr.s*0.54) * k).toFixed(2) + ')';
+    d.el.style.opacity = Math.min(1, (0.26 + 0.74 * Math.pow(t, 1.05)) * tw * k).toFixed(3);
   });
+
+  drawFx(pj, R);
 
   requestAnimationFrame(frame);
 }
