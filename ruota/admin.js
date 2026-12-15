@@ -357,10 +357,20 @@
     ev.preventDefault();
     var err = $('#codeError');
     err.hidden = true;
+    var phoneForWa = $('#codePhone').value.trim();
+    if (!phoneForWa) {
+      err.textContent = 'Inserisci il numero di telefono del cliente: è obbligatorio per legare il codice.';
+      err.hidden = false;
+      return;
+    }
+    if (!$('#codePhoneOk').checked) {
+      err.textContent = 'Conferma di aver verificato il numero del cliente prima di generare il codice.';
+      err.hidden = false;
+      return;
+    }
     var btn = $('#codeSubmit');
     btn.disabled = true;
     btn.textContent = 'Generazione…';
-    var phoneForWa = $('#codePhone').value.trim();
     api('/api/admin/codes', {
       method: 'POST',
       body: {
