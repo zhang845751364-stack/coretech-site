@@ -249,7 +249,8 @@
   #sc-3d .stage,#sc-3d .globe{touch-action:none;overscroll-behavior:contain}
   body[data-mode="3d"]{overscroll-behavior:none;overflow:hidden}
   .s-card{backface-visibility:hidden}
-  .s-dot{box-shadow:0 0 7px rgba(112,167,255,.85);position:absolute;left:50%;top:50%;width:3.5px;height:3.5px;border-radius:50%;background:#70a7ff;margin:-1.5px 0 0 -1.5px;will-change:transform,opacity}
+  .s-dot{box-shadow:0 0 8px rgba(150,195,255,.95),0 0 18px rgba(90,150,255,.42);position:absolute;left:50%;top:50%;width:3.5px;height:3.5px;border-radius:50%;background:#a8c9ff;margin:-1.5px 0 0 -1.5px;will-change:transform,opacity}
+  .s-dot.hi{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:#eef5ff;box-shadow:0 0 10px rgba(220,238,255,.98),0 0 24px rgba(120,178,255,.6)}
   .s-card{position:absolute;left:50%;top:50%;width:168px;height:168px;margin:-84px 0 0 -84px;border-radius:16px;padding:15px 15px 13px;
     background:linear-gradient(140deg,#07162f 0%,#0d346b 62%,#1554a0 100%);color:#fff;border:1px solid rgba(159,198,255,.38);
     box-shadow:0 18px 40px rgba(7,22,47,.26);display:flex;flex-direction:column;cursor:pointer;will-change:transform,opacity;
@@ -889,12 +890,13 @@ const dots = [];
   const n = window.innerWidth < 560 ? 140 : 230;
   for (let i=0;i<n;i++){
     const el = document.createElement('div');
-    el.className = 's-dot';
+    const hi = Math.random() < 0.24;
+    el.className = hi ? 's-dot hi' : 's-dot';
     const y = 1 - (i/(n-1))*2;
     const r = Math.sqrt(Math.max(0,1-y*y));
     const th = i*Math.PI*(3-Math.sqrt(5));
     const rr = 0.86 + Math.random()*0.26;
-    dots.push({ el, p:[Math.cos(th)*r*rr, y*rr, Math.sin(th)*r*rr] });
+    dots.push({ el, hi, ph: Math.random()*Math.PI*2, sp: 0.55 + Math.random()*0.95, p:[Math.cos(th)*r*rr, y*rr, Math.sin(th)*r*rr] });
     globe.appendChild(el);
   }
 })();
@@ -1208,8 +1210,11 @@ function frame(now){
   dots.forEach(d=>{
     const pr = project(d.p.map(v=>v*R));
     const t = Math.max(0, Math.min(1, (pr.z + R) / (2*R)));
-    d.el.style.transform = 'translate3d(' + (pr.x*unit).toFixed(1) + 'px,' + (pr.y*unit).toFixed(1) + 'px,0) scale(' + (0.7 + pr.s*0.5).toFixed(2) + ')';
-    d.el.style.opacity = (0.12 + 0.62 * t).toFixed(3);
+    // scintillio: ogni punto pulsa con fase e velocità proprie
+    const tw = 0.80 + 0.40 * Math.sin(now*0.0017*d.sp + d.ph);
+    const k = d.hi ? 1.16 : 1;
+    d.el.style.transform = 'translate3d(' + (pr.x*unit).toFixed(1) + 'px,' + (pr.y*unit).toFixed(1) + 'px,0) scale(' + ((0.72 + pr.s*0.52) * k).toFixed(2) + ')';
+    d.el.style.opacity = Math.min(1, (0.18 + 0.72 * Math.pow(t, 1.12)) * tw * k).toFixed(3);
   });
 
   requestAnimationFrame(frame);
