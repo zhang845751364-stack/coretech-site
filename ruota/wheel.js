@@ -35,7 +35,7 @@
     'buono-20': ['Buono', 'riparazione 20€'],
     'buono-10': ['Buono', 'riparazione 10€'],
     'sconto-50': ['Sconto 50%', 'accessori'],
-    'panettone': ['Panettone', 'artigianale']
+    'panettone': ['Panettone', 'natalizio']
   };
 
   function iconMarkup(name, color) {
