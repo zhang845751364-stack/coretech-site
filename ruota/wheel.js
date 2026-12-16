@@ -7,7 +7,7 @@
   'use strict';
 
   var CX = 500, CY = 500, R_OUT = 452, R_IN = 120;
-  var SEGMENTS = 8;
+  var SEGMENTS = 9;
   var currentRotation = 0;
   var spinning = false;
 
@@ -34,7 +34,8 @@
     'kit-caricabatterie': ['Kit', 'caricabatterie'],
     'buono-20': ['Buono', 'riparazione 20€'],
     'buono-10': ['Buono', 'riparazione 10€'],
-    'sconto-50': ['Sconto 50%', 'accessori']
+    'sconto-50': ['Sconto 50%', 'accessori'],
+    'panettone': ['Panettone', 'artigianale']
   };
 
   function iconMarkup(name, color) {
@@ -61,6 +62,12 @@
         return '<circle cx="-12" cy="-12" r="9" fill="none" stroke="' + gold + '" stroke-width="3"/>' +
                '<circle cx="12" cy="12" r="9" fill="none" stroke="' + gold + '" stroke-width="3"/>' +
                '<path d="M14,-18 L-14,18" stroke="' + gold + '" stroke-width="3.5"/>';
+      case 'panettone':
+        return '<path d="M-30,18 C-30,-8 -22,-30 0,-36 C22,-30 30,-8 30,18 Z" fill="' + soft + '" stroke="' + gold + '" stroke-width="3"/>' +
+               '<path d="M-22,18 v8 h44 v-8" fill="none" stroke="' + gold + '" stroke-width="2"/>' +
+               '<path d="M-30,-2 h60" stroke="' + gold + '" stroke-width="3"/>' +
+               '<path d="M0,-36 v54" stroke="' + gold + '" stroke-width="2.5"/>' +
+               '<path d="M0,-38 c-9,-10 -20,-6 -12,1 c5,4 9,3 12,0 M0,-38 c9,-10 20,-6 12,1 c-5,4 -9,3 -12,0" fill="none" stroke="' + gold + '" stroke-width="2.5"/>';
       case 'gift':
       default:
         return '<rect x="-26" y="-12" width="52" height="42" rx="4" fill="' + soft + '" stroke="' + gold + '" stroke-width="3"/>' +
@@ -139,6 +146,7 @@
         inner += '<text x="500" y="' + (CY - 398) + '"' +
           ' text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="15" letter-spacing="3" font-weight="700" fill="#ffe9b0">SUPER PREMIO</text>';
       }
+      inner += '</g>';
       inner += '</g>';
       parts.push(inner);
     });
