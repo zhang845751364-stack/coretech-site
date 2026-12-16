@@ -12,6 +12,7 @@
   var token = sessionStorage.getItem(TOKEN_KEY) || '';
   var admin = null;
   var view = 'dashboard';
+  var pendingPrefill = null;
 
   var state = {
     prizes: [],
@@ -143,6 +144,7 @@
     $('#appView').hidden = false;
     $('#sideAdmin').textContent = admin ? admin.email + ' · ' + admin.role : '';
     setTab(view === 'dashboard' ? 'dashboard' : view, true);
+    if (pendingPrefill) applyPrefill(pendingPrefill);
   }
 
   $('#loginForm').addEventListener('submit', function (ev) {
@@ -370,6 +372,32 @@
     $('#otpMeta').textContent = '';
     $('#otpWaHint').innerHTML = '';
   }
+
+  function applyPrefill(data) {
+    if (!admin || !data) return;
+    var p = data;
+    pendingPrefill = null;
+    setTab('codici');
+    hideOtpPanel();
+    if (p.spend != null && p.spend !== '') $('#codeSpend').value = p.spend;
+    if (p.ticketNo) $('#codeTicket').value = p.ticketNo;
+    if (p.customerName) $('#codeName').value = p.customerName;
+    $('#codePhone').value = '';
+    $('#codeNote').value = '';
+    setTimeout(function () { $('#codePhone').focus(); }, 120);
+  }
+
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== window.parent) return;
+    var d = ev.data || {};
+    if (d.type !== 'coretech-ruota-prefill') return;
+    pendingPrefill = {
+      spend: d.spend == null ? '' : d.spend,
+      ticketNo: d.ticketNo == null ? '' : String(d.ticketNo),
+      customerName: d.customerName == null ? '' : String(d.customerName)
+    };
+    if (admin) applyPrefill(pendingPrefill);
+  });
 
   function sendOtpCode() {
     var err = $('#codeError');
