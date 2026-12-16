@@ -145,6 +145,11 @@
     $('#sideAdmin').textContent = admin ? admin.email + ' · ' + admin.role : '';
     setTab(view === 'dashboard' ? 'dashboard' : view, true);
     if (pendingPrefill) applyPrefill(pendingPrefill);
+    else {
+      try {
+        if (window.parent !== window) window.parent.postMessage({ type: 'coretech-ruota-ready' }, '*');
+      } catch (e) {}
+    }
   }
 
   $('#loginForm').addEventListener('submit', function (ev) {
