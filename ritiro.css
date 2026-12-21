@@ -110,6 +110,7 @@ h3.sub{font:600 20px 'Space Grotesk',sans-serif;letter-spacing:-.4px;margin:26px
 
 .err-line{color:#c0392b;font-size:13px;font-weight:700;margin:8px 0 0}
 .ok-line{color:#2f7a34}
+.res-approx{color:#8a5a00;background:#fff6e0;border-left:3px solid #e8a400;padding:8px 10px;border-radius:6px}
 
 footer .footer-legal-links a{text-decoration:none}
 footer .footer-legal-links a:hover{color:#4387ee}
