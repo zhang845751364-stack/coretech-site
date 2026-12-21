@@ -91,3 +91,7 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:26px 6vw;display
 
 a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid #4387ee;outline-offset:3px;border-radius:6px}
 details summary:focus-visible{outline-offset:2px}
+
+.topbar .navlink{font-size:12.5px;font-weight:700;padding:9px 13px;border-radius:999px;border:1px solid #d5d8d0;background:#fff;color:#2b2d29;white-space:nowrap}
+.topbar .navlink:hover{border-color:#c9d6f8;background:#f7fafe;color:#2f6fd0}
+@media(max-width:760px){.topbar .navlink{display:none}}
