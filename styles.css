@@ -1662,3 +1662,40 @@ img, svg { max-width: 100%; }
 /* legal footer wrap */
 footer{flex-wrap:wrap;row-gap:6px}
 .footer-legal{overflow-wrap:anywhere}
+
+/* ============ promo: ritiro e riconsegna a domicilio ============ */
+.pickup-promo{padding:26px 0 10px}
+.pickup-promo .pp-card{position:relative;display:flex;gap:34px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  background:radial-gradient(120% 140% at 88% 12%,#123a72 0%,#0a2044 46%,#07162f 100%);
+  border:1px solid rgba(126,178,255,.28);border-radius:22px;padding:34px 36px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(6,20,44,.24)}
+.pickup-promo .pp-card::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(112,167,255,.10),rgba(112,167,255,0) 42%)}
+.pickup-promo .pp-main{position:relative;z-index:2;max-width:640px}
+.pickup-promo .pp-eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 11px/1 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9dc4ff}
+.pickup-promo .pp-eyebrow i{width:7px;height:7px;border-radius:50%;background:#4d8dfd;box-shadow:0 0 0 4px rgba(77,141,253,.18);font-style:normal}
+.pickup-promo h2{font:600 clamp(26px,3.4vw,38px)/1.06 'Space Grotesk',sans-serif;letter-spacing:-1.3px;color:#fff;margin:14px 0 12px}
+.pickup-promo h2 em{font-style:normal;color:#70a7ff}
+.pickup-promo .pp-lead{font-size:15px;line-height:1.65;color:#c2d4ea;margin:0 0 18px;max-width:560px}
+.pickup-promo .pp-list{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 22px}
+.pickup-promo .pp-list li{font:700 12.5px/1 'DM Sans',sans-serif;color:#dbe8f8;background:rgba(255,255,255,.07);
+  border:1px solid rgba(159,198,255,.22);border-radius:999px;padding:9px 13px}
+.pickup-promo .pp-list li b{color:#8fc0ff}
+.pickup-promo .pp-actions{display:flex;flex-wrap:wrap;gap:10px}
+.pickup-promo .pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:9px;
+  font:700 14px/1 'DM Sans',sans-serif;text-decoration:none;border:1px solid transparent;transition:transform .18s,box-shadow .18s,background .18s}
+.pickup-promo .pp-btn.primary{background:linear-gradient(135deg,#5b9bff,#2f6fd0);color:#fff;box-shadow:0 10px 26px rgba(47,111,208,.42)}
+.pickup-promo .pp-btn.primary:hover{transform:translateY(-1px);box-shadow:0 14px 32px rgba(47,111,208,.55)}
+.pickup-promo .pp-btn.ghost{background:rgba(255,255,255,.06);border-color:rgba(159,198,255,.42);color:#e6f0ff}
+.pickup-promo .pp-btn.ghost:hover{background:rgba(112,167,255,.16)}
+.pickup-promo .pp-art{position:relative;flex:0 0 210px;height:210px;display:grid;place-items:center}
+.pickup-promo .pp-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(126,178,255,.22);box-shadow:0 0 0 22px rgba(112,167,255,.05) inset}
+.pickup-promo .pp-ring::before{content:"";position:absolute;inset:26px;border-radius:50%;border:1px dashed rgba(126,178,255,.22)}
+.pickup-promo .pp-icon{position:relative;width:82px;height:82px;fill:#8fc0ff;filter:drop-shadow(0 8px 20px rgba(80,150,255,.45))}
+.pickup-promo .pp-badge{position:absolute;bottom:12px;right:-4px;background:#1faa54;color:#fff;font:700 12px/1 'DM Sans',sans-serif;
+  padding:9px 13px;border-radius:999px;box-shadow:0 8px 20px rgba(31,170,84,.35)}
+@media(max-width:860px){
+  .pickup-promo .pp-card{padding:26px 22px;gap:18px}
+  .pickup-promo .pp-art{display:none}
+  .pickup-promo .pp-actions .pp-btn{flex:1 1 100%}
+}
