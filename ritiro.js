@@ -312,8 +312,14 @@
         });
     }
 
+    /* "Via Triumplina 120" → street="Via Triumplina" + housenumber="120":
+       Nominatim riconosce il civico solo se è un campo separato. */
+    var mNum = String(street).match(/^(.*?)[,\s]+(\d{1,4}\s?[a-zA-Z]?)$/);
+    var streetName = mNum ? mNum[1].trim() : street;
+    var houseNum = mNum ? mNum[2].replace(/\s+/g, '') : '';
+
     var structured = {
-      street: street,
+      street: streetName,
       postalcode: cap || '',
       city: city || '',
       country: 'Italia',
@@ -326,6 +332,7 @@
       viewbox: (SHOP.lng - 0.45) + ',' + (SHOP.lat + 0.3) + ',' + (SHOP.lng + 0.45) + ',' + (SHOP.lat - 0.3),
       bounded: 0
     };
+    if (houseNum) structured.housenumber = houseNum;
     var clean = {};
     Object.keys(structured).forEach(function (k) { if (structured[k] !== '' && structured[k] !== null) clean[k] = structured[k]; });
 
@@ -335,6 +342,8 @@
       return q({ q: free, format: 'jsonv2', addressdetails: 1, limit: 1, countrycodes: 'it', 'accept-language': 'it' });
     }).then(function (res) {
       if (!res) throw new Error('Indirizzo non riconosciuto. Controlla via, numero civico e CAP.');
+      /* avvisa se il civico non è stato trovato: la distanza resta quella della via */
+      res.number_missing = !!houseNum && !new RegExp('(^|[^0-9])' + houseNum + '([^0-9]|$)').test(String(res.label || ''));
       cacheSet('geo', key, res);
       return res;
     });
@@ -368,6 +377,7 @@
         var out = km > Number(cfg.max_km);
         return {
           lat: geo.lat, lng: geo.lng, label: geo.label,
+          number_missing: !!geo.number_missing,
           km: km, kmCeil: ceilKm(km),
           fee: out ? null : calcFee(km, cfg),
           out_of_range: out,
@@ -459,6 +469,9 @@
       html += '<p class="res-free">' + freeText(q) + '</p>';
     }
     html += '<p class="res-note">Il prezzo comprende ritiro e riconsegna (non si paga due volte). La distanza è quella stradale reale, arrotondata al km superiore.</p>';
+    if (q.number_missing) {
+      html += '<p class="res-note res-approx">Numero civico non trovato sulla mappa: la distanza è calcolata sulla via. L\'indirizzo esatto lo confermiamo noi prima del ritiro.</p>';
+    }
     html += '</div>';
     return html;
   }
