@@ -68,7 +68,7 @@
         {
           "@type": "OpeningHoursSpecification",
           "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-          "opens": "14:00",
+          "opens": "14:30",
           "closes": "19:00"
         }
       ],
@@ -159,7 +159,7 @@ html.ct-noanim .reveal,html.ct-noanim [data-reveal]{opacity:1!important;transfor
     <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="topbar" id="site-header">      <a class="brand" href="#home" aria-label="CORE TECH home"><span class="brand-mark">C</span><span>CORE<span>TECH</span></span></a>
       <nav class="nav" id="primary-navigation" aria-label="Navigazione principale" aria-hidden="false">
-        <a href="#servizi">Servizi</a><a href="/riparazioni/">Riparazioni</a><a href="#video">Video</a><a href="#stato-riparazione">Stato riparazione</a><a href="#perche">Perché noi</a><a href="#contatti">Contatti</a>
+        <a href="#servizi">Servizi</a><a href="/riparazioni/">Riparazioni</a><a href="/ritiro-a-domicilio/">Ritiro a domicilio</a><a href="#video">Video</a><a href="#stato-riparazione">Stato riparazione</a><a href="#perche">Perché noi</a><a href="#contatti">Contatti</a>
       </nav>
       <a class="nav-cta" href="tel:+393272734276">Chiama ora <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></a>
       <button class="menu-toggle" type="button" aria-label="Apri menu" aria-expanded="false" aria-controls="primary-navigation"><svg class="icon menu-open-icon" aria-hidden="true"><use href="#icon-menu" /></svg><svg class="icon menu-close-icon" aria-hidden="true"><use href="#icon-close" /></svg></button>
@@ -186,7 +186,33 @@ html.ct-noanim .reveal,html.ct-noanim [data-reveal]{opacity:1!important;transfor
         </div>
       </section>
 
-      <section class="ticker" aria-label="Servizi Core Tech"><div class="ticker-items"><span class="ticker-item"><svg class="icon" aria-hidden="true"><use href="#icon-smartphone" /></svg><span>Riparazioni smartphone</span></span><span class="ticker-item"><svg class="icon" aria-hidden="true"><use href="#icon-tablet" /></svg><span>Tablet & computer</span></span><span class="ticker-item"><svg class="icon" aria-hidden="true"><use href="#icon-accessory" /></svg><span>Accessori tech</span></span><span class="ticker-item"><svg class="icon" aria-hidden="true"><use href="#icon-store" /></svg><span>Ritiro in negozio</span></span></div></section>
+      <section class="pickup-promo section-wrap" id="ritiro" aria-labelledby="pickup-promo-title">
+        <div class="pp-card">
+          <div class="pp-main">
+            <span class="pp-eyebrow"><i aria-hidden="true"></i>Nuovo servizio · Brescia e dintorni</span>
+            <h2 id="pickup-promo-title">Ritiro e riconsegna <em>a domicilio</em></h2>
+            <p class="pp-lead">Il tuo dispositivo è guasto e non puoi venire in negozio? Ci pensiamo noi: lo ritiriamo a casa, lo ripariamo e te lo riconsegniamo.</p>
+            <ul class="pp-list">
+              <li>A partire da soli <b>€5</b></li>
+              <li>Diagnosi gratuita</li>
+              <li>Preventivo prima della riparazione</li>
+              <li>Ritiro e riconsegna su appuntamento</li>
+              <li>Brescia e dintorni</li>
+            </ul>
+            <div class="pp-actions">
+              <a class="pp-btn primary" href="/ritiro-a-domicilio/#prenota">Prenota il ritiro</a>
+              <a class="pp-btn ghost" href="/ritiro-a-domicilio/#calcola">Calcola il costo</a>
+            </div>
+          </div>
+          <div class="pp-art" aria-hidden="true">
+            <span class="pp-ring"></span>
+            <svg class="pp-icon" viewBox="0 0 24 24"><path d="M3 7h11v7h4.2l2.8 2.6V17h-2a2.4 2.4 0 0 1-4.8 0H8.7a2.4 2.4 0 0 1-4.8 0H2V9a2 2 0 0 1 2-2Zm2.7 10.6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm10.2 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>
+            <span class="pp-badge">da €5</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="ticker" aria-label="Servizi Core Tech"><div class="ticker-items"><span class="ticker-item"><svg class="icon" aria-hidden="true"><use href="#icon-smartphone" /></svg><span>Riparazioni smartphone</span></span><span class="ticker-item"><svg class="icon" aria-hidden="true"><use href="#icon-store" /></svg><span>Ritiro a domicilio</span></span><span class="ticker-item"><svg class="icon" aria-hidden="true"><use href="#icon-tablet" /></svg><span>Tablet & computer</span></span><span class="ticker-item"><svg class="icon" aria-hidden="true"><use href="#icon-accessory" /></svg><span>Accessori tech</span></span><span class="ticker-item"><svg class="icon" aria-hidden="true"><use href="#icon-store" /></svg><span>Ritiro in negozio</span></span></div></section>
 
       <section class="tracking section-wrap reveal" id="stato-riparazione" data-reveal="left">
         <div class="tracking-shell">
@@ -253,7 +279,7 @@ html.ct-noanim .reveal,html.ct-noanim [data-reveal]{opacity:1!important;transfor
         <a class="contact-cta" href="tel:+393272734276"><svg class="icon" aria-hidden="true"><use href="#icon-phone" /></svg> Chiama 327 273 4276 <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></a>
         <a class="contact-cta chat-trigger" href="#chat" data-chat-open><svg class="icon" aria-hidden="true"><use href="#icon-chat" /></svg> Scrivi in chat <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></a>
         <a class="contact-cta whatsapp" href="https://wa.me/393272734276?text=Ciao%2C%20vorrei%20informazioni%20su%20una%20riparazione.%20Grazie%21" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-whatsapp" /></svg> Scrivici su WhatsApp <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></a>
-      </div></div><div class="contact-details contact-details-inline"><a href="tel:+393272734276"><span><svg class="icon" aria-hidden="true"><use href="#icon-phone" /></svg> Telefono</span><strong>327 273 4276</strong><svg class="icon contact-link-icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></a><a href="https://www.google.com/maps/search/?api=1&query=CORE+TECH+Via+Luigi+Apollonio+15%2C+25128+Brescia" target="_blank" rel="noreferrer"><span><svg class="icon" aria-hidden="true"><use href="#icon-map-pin" /></svg> Indirizzo</span><strong>Via Luigi Apollonio 15<br />25128 Brescia (BS)</strong><svg class="icon contact-link-icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></a><div class="opening-hours"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Orari di apertura</span><strong>Lunedì – Sabato</strong><div>09:30–12:30 · 14:00–19:00</div><small>Domenica chiuso</small></div></div>
+      </div></div><div class="contact-details contact-details-inline"><a href="tel:+393272734276"><span><svg class="icon" aria-hidden="true"><use href="#icon-phone" /></svg> Telefono</span><strong>327 273 4276</strong><svg class="icon contact-link-icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></a><a href="https://www.google.com/maps/search/?api=1&query=CORE+TECH+Via+Luigi+Apollonio+15%2C+25128+Brescia" target="_blank" rel="noreferrer"><span><svg class="icon" aria-hidden="true"><use href="#icon-map-pin" /></svg> Indirizzo</span><strong>Via Luigi Apollonio 15<br />25128 Brescia (BS)</strong><svg class="icon contact-link-icon" aria-hidden="true"><use href="#icon-arrow-up-right" /></svg></a><div class="opening-hours"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Orari di apertura</span><strong>Lunedì – Sabato</strong><div>09:30–12:30 · 14:30–19:00</div><small>Domenica chiuso</small></div></div>
       </div>
       <form class="lead-form" id="lead-form" novalidate>
         <div class="lead-form-head"><h3>Lasciaci un messaggio</h3><p>Ti ricontattiamo per una diagnosi o un preventivo.</p></div>
