@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Ritiri a domicilio · CORE TECH</title>
+<link href="/fonts/fonts.css" rel="stylesheet" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<style>
+:root{--ink:#121315;--muted:#7b7e79;--blue:#4387ee;--paper:#f5f5f1;--line:#dfe0da;--ok:#2f7a34;--warn:#b26a00;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.hidden{display:none!important}
+button{font-family:inherit}
+
+/* login */
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.login-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px}
+.login-card h1{font:600 24px 'Space Grotesk',sans-serif;letter-spacing:-.6px;margin:0 0 6px}
+.login-card p.sub{color:var(--muted);font-size:14px;margin:0 0 20px;line-height:1.5}
+label.fld{display:block;font-size:13px;font-weight:700;margin:0 0 7px}
+input[type=password],input[type=text],input[type=date],input[type=number],select,textarea{
+  width:100%;font:400 16px 'DM Sans',sans-serif;padding:13px 14px;min-height:48px;border:1px solid #d9dbd3;border-radius:9px;background:#fbfbf8}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(67,135,238,.15);background:#fff}
+textarea{min-height:84px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:9px;border:1px solid transparent;background:var(--ink);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.btn.ghost{background:#fff;border-color:#d5d8d0;color:#2b2d29}
+.btn.blue{background:var(--blue)}
+.btn.wa{background:#1faa54}
+.btn.sm{padding:9px 13px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{color:var(--bad);font-size:13px;font-weight:700;margin-top:10px;min-height:18px}
+.hint{color:var(--muted);font-size:12px;line-height:1.6;margin-top:14px}
+
+/* app */
+header.app{position:sticky;top:0;z-index:20;background:#f8f8f5;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.app .brand{display:flex;align-items:center;gap:9px;font:700 17px 'Space Grotesk',sans-serif;letter-spacing:-.6px}
+header.app .brand i{display:grid;place-items:center;background:var(--ink);color:#70a7ff;width:27px;height:27px;border-radius:7px;transform:rotate(-8deg);font-style:normal;font-size:13px}
+header.app .sp{flex:1}
+.tabs{display:flex;gap:6px;padding:14px 20px 0;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;color:#4a4d49;padding:10px 15px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+.tabs button.on{background:#eaf1fe;border-color:#c9d6f8;color:#2f6fd0}
+main{padding:14px 20px 60px;max-width:1180px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 0 16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 14px}
+.stat span{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#8b8f88;font-weight:700}
+.stat b{font:600 22px 'Space Grotesk',sans-serif}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.filters .f{min-width:150px;flex:1}
+.filters label{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#8b8f88;font-weight:700;margin-bottom:6px}
+
+.list{display:grid;gap:10px}
+.req{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:1.1fr 1.4fr .9fr auto;gap:14px;align-items:center}
+.req:hover{border-color:#c9d6f8}
+.req .ref{font:700 14px 'Space Grotesk',sans-serif}
+.req .when{font-size:11.5px;color:var(--muted);margin-top:3px}
+.req .who b{font-size:14px}
+.req .who span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.req .meta{font-size:12.5px;color:#4a4d49}
+.req .meta em{font-style:normal;font-weight:700}
+.req .actions{display:flex;gap:6px;justify-content:flex-end}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border-radius:999px;padding:5px 9px;background:#eef1ee;color:#4a4d49}
+.pill.attesa{background:#fff4e2;color:#a86400}
+.pill.confermato,.pill.ritiro_programmato{background:#e8f0ff;color:#2f6fd0}
+.pill.ritirato,.pill.diagnosi,.pill.attesa_approvazione,.pill.riparazione{background:#eaf4ff;color:#275f9e}
+.pill.pronto{background:#eaf6ea;color:#2f7a34}
+.pill.consegnato{background:#e3f5e3;color:#256b29}
+.pill.annullato{background:#fbe9e7;color:#b03a2e}
+@media(max-width:900px){.req{grid-template-columns:1fr 1fr;gap:10px}.req .actions{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:560px){.req{grid-template-columns:1fr}}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:60;display:none;background:rgba(10,14,20,.42);backdrop-filter:blur(3px)}
+.drawer.open{display:block}
+.drawer-in{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:#fff;overflow:auto;padding:20px 20px 40px;box-shadow:-20px 0 60px rgba(0,0,0,.18)}
+.drawer h2{font:600 20px 'Space Grotesk',sans-serif;margin:0 0 4px;letter-spacing:-.4px}
+.drawer .sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .col{flex:1 1 180px;margin-bottom:12px}
+.row .col.w100{flex:1 1 100%}
+label.l{display:block;font-size:11.5px;font-weight:700;color:#5a5d56;margin-bottom:5px}
+.status-grid{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.status-grid button{border:1px solid #dfe0da;background:#fff;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700;color:#4a4d49;cursor:pointer}
+.status-grid button.on{background:#eaf1fe;border-color:#4387ee;color:#2f6fd0}
+.acc{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:#3c3f39}
+.acc label{display:flex;gap:7px;align-items:center}
+.acc input{width:18px;height:18px;accent-color:var(--blue)}
+.section-t{font:600 15px 'Space Grotesk',sans-serif;margin:20px 0 8px;padding-top:14px;border-top:1px solid #eff0ea}
+.drawer-actions{display:flex;gap:8px;margin-top:16px;position:sticky;bottom:0;background:#fff;padding:12px 0 0}
+
+/* settings */
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px}
+.card h3{font:600 16px 'Space Grotesk',sans-serif;margin:0 0 12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.grid3,.grid2{grid-template-columns:1fr}}
+.slotday{display:grid;grid-template-columns:60px 1fr;gap:10px;align-items:center;margin-bottom:8px}
+.slotday b{font-size:12.5px}
+.slotday input{min-height:42px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#121315;color:#fff;padding:13px 20px;border-radius:10px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{background:#fff;border:1px dashed #d5d8d0;border-radius:12px;padding:28px;text-align:center;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <h1>Ritiri a domicilio</h1>
+    <p class="sub">Pannello delle richieste di ritiro e riconsegna. Stessa password del negozio.</p>
+    <label class="fld" for="pwd">Password</label>
+    <input id="pwd" type="password" name="password" placeholder="••••••••" autocomplete="current-password" required />
+    <button class="btn blue" style="width:100%;margin-top:14px" id="loginBtn" type="submit">Entra</button>
+    <div class="err" id="loginErr"></div>
+    <p class="hint">La sessione dura 12 ore. I dati dei clienti (indirizzi, telefoni) sono visibili solo qui: le tabelle sono chiuse ai visitatori del sito.</p>
+  </form>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <header class="app">
+    <span class="brand"><i>C</i>CORE TECH</span>
+    <span style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8b8f88">Ritiri a domicilio</span>
+    <span class="sp"></span>
+    <a class="btn ghost sm" href="/">Sito</a>
+    <a class="btn ghost sm" href="/admin/">Chat e richieste</a>
+    <button class="btn ghost sm" id="logoutBtn" type="button">Esci</button>
+  </header>
+
+  <div class="tabs">
+    <button class="on" data-tab="req" type="button">Richieste</button>
+    <button data-tab="set" type="button">Impostazioni servizio</button>
+  </div>
+
+  <main>
+    <!-- ---------- richieste ---------- -->
+    <section id="tab-req">
+      <div class="stats" id="stats"></div>
+      <div class="filters">
+        <div class="f">
+          <label for="fStatus">Stato</label>
+          <select id="fStatus">
+            <option value="">Tutti gli stati</option>
+            <option value="attesa">In attesa di conferma</option>
+            <option value="confermato">Confermato</option>
+            <option value="ritiro_programmato">Ritiro programmato</option>
+            <option value="ritirato">Dispositivo ritirato</option>
+            <option value="diagnosi">In diagnosi</option>
+            <option value="attesa_approvazione">In attesa di approvazione</option>
+            <option value="riparazione">In riparazione</option>
+            <option value="pronto">Pronto per la riconsegna</option>
+            <option value="consegnato">Consegnato</option>
+            <option value="annullato">Annullato</option>
+          </select>
+        </div>
+        <div class="f">
+          <label for="fSearch">Cerca</label>
+          <input id="fSearch" type="text" placeholder="Nome, telefono, rif. o modello" />
+        </div>
+        <button class="btn ghost" id="refreshBtn" type="button">Aggiorna</button>
+      </div>
+      <div class="list" id="list"></div>
+      <p class="hint" id="syncInfo"></p>
+    </section>
+
+    <!-- ---------- impostazioni ---------- -->
+    <section id="tab-set" class="hidden">
+      <div class="card">
+        <h3>Servizio</h3>
+        <label class="acc" style="margin-bottom:14px">
+          <input type="checkbox" id="s-active" /> <span>Servizio attivo (se disattivato il form online blocca le richieste)</span>
+        </label>
+        <div class="grid3">
+          <div><label class="l" for="s-base">Costo base (€)</label><input id="s-base" type="number" step="0.5" min="0" /></div>
+          <div><label class="l" for="s-km">Costo per km (€)</label><input id="s-km" type="number" step="0.1" min="0" /></div>
+          <div><label class="l" for="s-min">Minimo (€)</label><input id="s-min" type="number" step="0.5" min="0" /></div>
+          <div><label class="l" for="s-max">Distanza massima (km)</label><input id="s-max" type="number" step="1" min="0" /></div>
+          <div><label class="l" for="s-lead">Preavviso minimo (giorni)</label><input id="s-lead" type="number" step="1" min="0" /></div>
+          <div><label class="l" for="s-horizon">Prenotabile fino a (giorni)</label><input id="s-horizon" type="number" step="1" min="1" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Gratuità (sull'importo della riparazione)</h3>
+        <div class="grid2">
+          <div><label class="l" for="s-f1-amount">Soglia 1 · riparazione da (€)</label><input id="s-f1-amount" type="number" step="10" min="0" /></div>
+          <div><label class="l" for="s-f1-km">Soglia 1 · entro (km)</label><input id="s-f1-km" type="number" step="0.5" min="0" /></div>
+          <div><label class="l" for="s-f2-amount">Soglia 2 · riparazione da (€)</label><input id="s-f2-amount" type="number" step="10" min="0" /></div>
+          <div><label class="l" for="s-f2-km">Soglia 2 · entro (km)</label><input id="s-f2-km" type="number" step="0.5" min="0" /></div>
+        </div>
+        <p class="hint">La gratuità si applica solo sull'importo di riparazione confermato da te nella scheda della richiesta.</p>
+      </div>
+
+      <div class="card">
+        <h3>Fasce orarie per giorno</h3>
+        <p class="hint" style="margin-top:0">Una o più fasce separate da virgola, formato 09:30-11:00. Lascia vuoto per non permettere ritiri in quel giorno.</p>
+        <div id="slotDays"></div>
+      </div>
+
+      <div class="card">
+        <h3>Chiusure e contatti</h3>
+        <div class="grid2">
+          <div><label class="l" for="s-closed">Giorni di chiusura (AAAA-MM-GG, separati da virgola)</label><input id="s-closed" type="text" placeholder="2026-12-25, 2027-01-01" /></div>
+          <div><label class="l" for="s-wa">Numero WhatsApp</label><input id="s-wa" type="text" placeholder="393272734276" /></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div class="col w100"><label class="l" for="s-note">Nota mostrata sul sito (facoltativa)</label><input id="s-note" type="text" placeholder="Es. dal 24/12 al 6/01 i ritiri riprendono il 7/01" /></div>
+        </div>
+      </div>
+
+      <div class="drawer-actions" style="position:static;border:0">
+        <button class="btn blue" id="saveSettings" type="button">Salva impostazioni</button>
+        <button class="btn ghost" id="reloadSettings" type="button">Ricarica</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= DRAWER ================= -->
+<div class="drawer" id="drawer">
+  <div class="drawer-in" id="drawerIn"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://gnnjsfaxppqewvndvzkh.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_QJOQrUpUERsmxrdQ72y7_Q_hq-5SGzc';
+  var TOKEN_KEY = 'ct_ritiro_admin_token';
+
+  var state = { token: null, rows: [], current: null, settings: null, tab: 'req' };
+
+  var STATUS = [
+    ['attesa', 'In attesa di conferma'],
+    ['confermato', 'Confermato'],
+    ['ritiro_programmato', 'Ritiro programmato'],
+    ['ritirato', 'Dispositivo ritirato'],
+    ['diagnosi', 'In diagnosi'],
+    ['attesa_approvazione', 'In attesa di approvazione'],
+    ['riparazione', 'In riparazione'],
+    ['pronto', 'Pronto per la riconsegna'],
+    ['consegnato', 'Consegnato'],
+    ['annullato', 'Annullato']
+  ];
+  var DEVICES = [['smartphone','Smartphone'],['tablet','Tablet'],['portatile','Computer portatile'],['fisso','Computer fisso'],['console','Console di gioco'],['smartwatch','Smartwatch'],['altro','Altro']];
+  var ACC_LIST = ['Caricabatterie', 'Cavo', 'Cover', 'Auricolari', 'SIM', 'Memoria esterna', 'Custodia rigida'];
+  var DAYS = [[1,'Lunedì'],[2,'Martedì'],[3,'Mercoledì'],[4,'Giovedì'],[5,'Venerdì'],[6,'Sabato'],[7,'Domenica']];
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function money(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return '—';
+    return (Math.round(v * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+  }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleString('it-IT', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+  function fmtDay(iso) {
+    if (!iso) return '';
+    var p = String(iso).slice(0, 10).split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
+  }
+  function statusLabel(s) {
+    for (var i = 0; i < STATUS.length; i++) if (STATUS[i][0] === s) return STATUS[i][1];
+    return s || '';
+  }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 2800);
+  }
+
+  function api(fn, body) {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body || {})
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        if (!res.ok) {
+          var msg = 'Errore';
+          try { var j = JSON.parse(txt); msg = j.message || j.hint || j.details || msg; } catch (e) { msg = txt || msg; }
+          var err = new Error(msg); err.status = res.status; throw err;
+        }
+        return txt ? JSON.parse(txt) : null;
+      });
+    });
+  }
+
+  function showLogin(msg) {
+    $('app').classList.add('hidden');
+    $('login').classList.remove('hidden');
+    if (msg) $('loginErr').textContent = msg;
+    setTimeout(function () { $('pwd').focus(); }, 60);
+  }
+  function showApp() {
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+  }
+  function handleAuth(e) {
+    if (e && (e.status === 401 || e.status === 403 || /sessione|password/i.test(e.message || ''))) {
+      localStorage.removeItem(TOKEN_KEY);
+      state.token = null;
+      showLogin('Sessione scaduta: inserisci di nuovo la password.');
+      return true;
+    }
+    return false;
+  }
+
+  /* ---------- login ---------- */
+  $('loginForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var pwd = $('pwd').value;
+    $('loginErr').textContent = '';
+    $('loginBtn').disabled = true;
+    $('loginBtn').textContent = 'Verifico…';
+    api('pickup_admin_login', { p_password: pwd }).then(function (tok) {
+      if (!tok) { $('loginErr').textContent = 'Password errata.'; return; }
+      state.token = tok;
+      localStorage.setItem(TOKEN_KEY, tok);
+      $('pwd').value = '';
+      showApp();
+      loadAll();
+    }).catch(function (e) {
+      $('loginErr').textContent = e.message || 'Errore di connessione.';
+    }).then(function () {
+      $('loginBtn').disabled = false;
+      $('loginBtn').textContent = 'Entra';
+    });
+  });
+
+  $('logoutBtn').addEventListener('click', function () {
+    var t = state.token;
+    state.token = null;
+    localStorage.removeItem(TOKEN_KEY);
+    showLogin('');
+    if (t) api('pickup_admin_logout', { p_token: t }).catch(function () {});
+  });
+
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.tab = b.dataset.tab;
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $('tab-req').classList.toggle('hidden', state.tab !== 'req');
+      $('tab-set').classList.toggle('hidden', state.tab !== 'set');
+      if (state.tab === 'set' && !state.settings) loadSettings();
+    });
+  });
+
+  /* ---------- dati ---------- */
+  function loadAll() {
+    return Promise.all([loadStats(), loadList(), loadSettings()]).catch(function (e) {
+      if (!handleAuth(e)) toast('Errore: ' + e.message);
+    });
+  }
+
+  function loadStats() {
+    return api('pickup_admin_stats', { p_token: state.token }).then(function (s) {
+      s = s || {};
+      $('stats').innerHTML = [
+        ['In attesa', s.attesa || 0], ['In corso', s.in_corso || 0], ['Consegnati', s.consegnato || 0],
+        ['Annullati', s.annullato || 0], ['Trasporti 30 gg', money(s.fee_mese || 0)]
+      ].map(function (r) { return '<div class="stat"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('');
+    });
+  }
+
+  function loadList() {
+    var st = $('fStatus').value, q = $('fSearch').value.trim();
+    return api('pickup_admin_list', { p_token: state.token, p_status: st || null, p_search: q || null, p_limit: 300 })
+      .then(function (rows) {
+        state.rows = Array.isArray(rows) ? rows : [];
+        renderList();
+        $('syncInfo').textContent = 'Aggiornato ' + new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + ' · ' + state.rows.length + ' richieste';
+      });
+  }
+
+  function renderList() {
+    var host = $('list');
+    if (!state.rows.length) {
+      host.innerHTML = '<div class="empty">Nessuna richiesta con questi filtri.</div>';
+      return;
+    }
+    host.innerHTML = state.rows.map(function (r) {
+      var fee = r.out_of_range ? 'da quotare' : (r.final_fee != null ? r.final_fee : r.pickup_fee);
+      var freeTag = r.free_pickup ? ' <em style="color:#2f7a34">gratis</em>' : '';
+      return '<div class="req" data-id="' + r.id + '">' +
+        '<div><div class="ref">' + esc(r.ref) + '</div><div class="when">' + fmtDate(r.created_at) + '</div>' +
+        '<div style="margin-top:6px"><span class="pill ' + esc(r.status) + '">' + esc(statusLabel(r.status)) + '</span></div></div>' +
+        '<div class="who"><b>' + esc(r.customer_name) + '</b><span>' + esc(r.phone) + '</span><span>' + esc(r.address) + (r.comune ? ', ' + esc(r.comune) : '') + '</span></div>' +
+        '<div class="meta">' + esc(r.device_type || '') + (r.model ? ' · ' + esc(r.model) : '') +
+        '<div>' + (r.distance_km != null ? r.distance_km + ' km · ' + fee + ' €' + freeTag : 'distanza n.d.') + '</div>' +
+        '<div>' + (r.preferred_date ? fmtDay(r.preferred_date) + ' · ' + esc(r.preferred_slot || '') : '') + '</div></div>' +
+        '<div class="actions"><button class="btn sm ghost" data-open="' + r.id + '" type="button">Apri</button></div>' +
+        '</div>';
+    }).join('');
+    host.querySelectorAll('[data-open]').forEach(function (b) {
+      b.addEventListener('click', function () { openDetail(b.dataset.open); });
+    });
+  }
+
+  $('fStatus').addEventListener('change', function () { loadList().catch(function (e) { if (!handleAuth(e)) toast(e.message); }); });
+  var sTimer;
+  $('fSearch').addEventListener('input', function () {
+    clearTimeout(sTimer);
+    sTimer = setTimeout(function () { loadList().catch(function () {}); }, 350);
+  });
+  $('refreshBtn').addEventListener('click', function () { loadAll().then(function () { toast('Aggiornato'); }); });
+
+  /* ---------- dettaglio ---------- */
+  function openDetail(id) {
+    var r = state.rows.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    state.current = r;
+    var acc = Array.isArray(r.accessories) ? r.accessories : [];
+    var slots = (state.settings && state.settings.slots) ? state.settings.slots : {};
+
+    $('drawerIn').innerHTML =
+      '<h2>' + esc(r.ref) + '</h2>' +
+      '<p class="sub">Richiesta ' + fmtDate(r.created_at) + ' · ' + (r.distance_km != null ? r.distance_km + ' km' : 'distanza n.d.') +
+      (r.out_of_range ? ' · <b style="color:#b26a00">fuori zona, da quotare</b>' : '') + '</p>' +
+
+      '<div class="status-grid" id="statusGrid">' +
+        STATUS.map(function (s) {
+          return '<button type="button" data-status="' + s[0] + '" class="' + (r.status === s[0] ? 'on' : '') + '">' + s[1] + '</button>';
+        }).join('') +
+      '</div>' +
+
+      '<div class="section-t">Cliente e indirizzo</div>' +
+      '<div class="row">' +
+        col('d-name', 'Nome e cognome', r.customer_name) +
+        col('d-phone', 'Telefono', r.phone) +
+        col('d-address', 'Indirizzo', r.address) +
+        col('d-cap', 'CAP', r.cap || '') +
+        col('d-comune', 'Comune', r.comune || '') +
+        col('d-citofono', 'Citofono', r.citofono || '') +
+        col('d-piano', 'Piano', r.piano || '') +
+        col('d-distance', 'Distanza (km)', r.distance_km != null ? r.distance_km : '') +
+      '</div>' +
+
+      '<div class="section-t">Dispositivo</div>' +
+      '<div class="row">' +
+        '<div class="col"><label class="l" for="d-type">Tipo</label><select id="d-type">' +
+          DEVICES.map(function (d) { return '<option value="' + d[0] + '"' + (r.device_type === d[0] ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') +
+        '</select></div>' +
+        col('d-brand', 'Marca', r.brand || '') +
+        col('d-model', 'Modello', r.model || '') +
+        '<div class="col w100"><label class="l" for="d-problem">Problema descritto dal cliente</label><textarea id="d-problem">' + esc(r.problem || '') + '</textarea></div>' +
+      '</div>' +
+
+      '<div class="section-t">Appuntamento</div>' +
+      '<div class="row">' +
+        '<div class="col"><label class="l" for="d-date">Data ritiro</label><input id="d-date" type="date" value="' + (r.preferred_date ? String(r.preferred_date).slice(0, 10) : '') + '" /></div>' +
+        '<div class="col"><label class="l" for="d-slot">Fascia oraria</label><input id="d-slot" type="text" list="slotList" value="' + esc(r.preferred_slot || '') + '" /><datalist id="slotList"></datalist></div>' +
+        '<div class="col"><label class="l" for="d-notes">Note del cliente</label><input id="d-notes" type="text" value="' + esc(r.notes || '') + '" /></div>' +
+      '</div>' +
+
+      '<div class="section-t">Conto</div>' +
+      '<div class="row">' +
+        '<div class="col"><label class="l" for="d-repair">Importo riparazione confermato (€)</label><input id="d-repair" type="number" step="0.5" value="' + (r.repair_amount != null ? r.repair_amount : '') + '" /></div>' +
+        '<div class="col"><label class="l" for="d-final">Costo trasporto (calcolato)</label><input id="d-final" type="text" value="' + (r.free_pickup ? 'gratis' : (r.final_fee != null ? money(r.final_fee) : (r.out_of_range ? 'da quotare' : money(r.pickup_fee)))) + '" readonly /></div>' +
+      '</div>' +
+      '<p class="hint">Il costo del trasporto viene ricalcolato dal server: gratis se l\'importo di riparazione raggiunge le soglie e la distanza rientra.</p>' +
+
+      '<div class="section-t">Consegna e stato del dispositivo</div>' +
+      '<div class="row">' +
+        '<div class="col w100"><label class="l" for="d-condition">Aspetto al ritiro</label><textarea id="d-condition" placeholder="Graffi, crepe, schermo già rotto, segni sul retro…">' + esc(r.condition_notes || '') + '</textarea></div>' +
+        '<div class="col w100"><label class="l">Accessori consegnati con il dispositivo</label>' +
+          '<div class="acc">' + ACC_LIST.map(function (a, i) {
+            return '<label><input type="checkbox" class="acc-cb" value="' + esc(a) + '"' + (acc.indexOf(a) !== -1 ? ' checked' : '') + ' /> ' + esc(a) + '</label>';
+          }).join('') + '</div></div>' +
+        '<div class="col w100"><label class="l" for="d-admin">Note interne (non visibili al cliente)</label><textarea id="d-admin">' + esc(r.admin_notes || '') + '</textarea></div>' +
+      '</div>' +
+
+      '<div class="drawer-actions">' +
+        '<button class="btn blue" id="saveReq" type="button">Salva</button>' +
+        '<button class="btn ghost" id="waClient" type="button">WhatsApp al cliente</button>' +
+        '<button class="btn ghost" id="closeReq" type="button">Chiudi</button>' +
+      '</div>';
+
+    // fasce suggerite in base al giorno
+    var dl = $('slotList');
+    var day = null;
+    if (r.preferred_date) {
+      var d = new Date(String(r.preferred_date).slice(0, 10) + 'T12:00:00');
+      day = d.getDay() === 0 ? 7 : d.getDay();
+    }
+    var list = (day && slots[String(day)]) || [];
+    if (dl) dl.innerHTML = list.map(function (s) { return '<option value="' + esc(s) + '">'; }).join('');
+
+    var chosen = r.status;
+    $('statusGrid').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-status]');
+      if (!b) return;
+      chosen = b.dataset.status;
+      $('statusGrid').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    });
+
+    $('saveReq').addEventListener('click', function () {
+      var patch = {
+        status: chosen,
+        customer_name: $('d-name').value.trim(),
+        phone: $('d-phone').value.trim(),
+        address: $('d-address').value.trim(),
+        cap: $('d-cap').value.trim(),
+        comune: $('d-comune').value.trim(),
+        citofono: $('d-citofono').value.trim(),
+        piano: $('d-piano').value.trim(),
+        device_type: $('d-type').value,
+        brand: $('d-brand').value.trim(),
+        model: $('d-model').value.trim(),
+        problem: $('d-problem').value.trim(),
+        preferred_date: $('d-date').value,
+        preferred_slot: $('d-slot').value.trim(),
+        notes: $('d-notes').value.trim(),
+        repair_amount: $('d-repair').value === '' ? null : Number($('d-repair').value),
+        condition_notes: $('d-condition').value.trim(),
+        admin_notes: $('d-admin').value.trim(),
+        accessories: Array.prototype.slice.call(document.querySelectorAll('.acc-cb:checked')).map(function (c) { return c.value; })
+      };
+      $('saveReq').disabled = true;
+      api('pickup_admin_update', { p_token: state.token, p_id: r.id, p_patch: patch }).then(function (row) {
+        toast('Richiesta aggiornata');
+        closeDrawer();
+        loadAll();
+      }).catch(function (e) {
+        if (!handleAuth(e)) toast('Errore: ' + e.message);
+      }).then(function () { $('saveReq').disabled = false; });
+    });
+
+    $('waClient').addEventListener('click', function () {
+      var digits = String(r.phone || '').replace(/[^\d]/g, '');
+      if (!digits) { toast('Telefono mancante'); return; }
+      var text = 'Buongiorno ' + (r.customer_name || '') + ', sono CORE TECH. Riguardo al ritiro ' + r.ref + ': ';
+      window.open('https://wa.me/' + (digits.indexOf('39') === 0 ? digits : '39' + digits) + '?text=' + encodeURIComponent(text), '_blank');
+    });
+
+    $('closeReq').addEventListener('click', closeDrawer);
+    $('drawer').classList.add('open');
+  }
+
+  function col(id, label, value) {
+    return '<div class="col"><label class="l" for="' + id + '">' + esc(label) + '</label><input id="' + id + '" type="text" value="' + esc(value) + '" /></div>';
+  }
+
+  function closeDrawer() {
+    $('drawer').classList.remove('open');
+    state.current = null;
+  }
+  $('drawer').addEventListener('click', function (ev) {
+    if (ev.target === $('drawer')) closeDrawer();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeDrawer();
+  });
+
+  /* ---------- impostazioni ---------- */
+  function loadSettings() {
+    return api('pickup_admin_settings_get', { p_token: state.token }).then(function (s) {
+      state.settings = s || {};
+      fillSettings(state.settings);
+    });
+  }
+
+  function fillSettings(s) {
+    s = s || {};
+    var tiers = s.free_tiers || [];
+    tiers = tiers.slice().sort(function (a, b) { return Number(a.min_repair) - Number(b.min_repair); });
+    $('s-active').checked = s.service_active !== false;
+    $('s-base').value = s.base_fee != null ? s.base_fee : 2;
+    $('s-km').value = s.per_km_fee != null ? s.per_km_fee : 1;
+    $('s-min').value = s.min_fee != null ? s.min_fee : 5;
+    $('s-max').value = s.max_km != null ? s.max_km : 10;
+    $('s-lead').value = s.lead_days != null ? s.lead_days : 1;
+    $('s-horizon').value = s.horizon_days != null ? s.horizon_days : 45;
+    $('s-f1-amount').value = tiers[0] ? tiers[0].min_repair : 100;
+    $('s-f1-km').value = tiers[0] ? tiers[0].max_km : 3;
+    $('s-f2-amount').value = tiers[1] ? tiers[1].min_repair : 150;
+    $('s-f2-km').value = tiers[1] ? tiers[1].max_km : 5;
+    $('s-wa').value = s.whatsapp || '393272734276';
+    $('s-closed').value = Array.isArray(s.closed_dates) ? s.closed_dates.join(', ') : '';
+    $('s-note').value = s.note_public || '';
+
+    var slots = s.slots || {};
+    $('slotDays').innerHTML = DAYS.map(function (d) {
+      var v = Array.isArray(slots[String(d[0])]) ? slots[String(d[0])].join(', ') : '';
+      return '<div class="slotday"><b>' + d[1] + '</b><input type="text" id="slot-' + d[0] + '" value="' + esc(v) + '" placeholder="09:30-11:00, 14:30-16:00" /></div>';
+    }).join('');
+  }
+
+  $('reloadSettings').addEventListener('click', function () {
+    loadSettings().then(function () { toast('Impostazioni ricaricate'); }).catch(function (e) {
+      if (!handleAuth(e)) toast(e.message);
+    });
+  });
+
+  $('saveSettings').addEventListener('click', function () {
+    var slots = {};
+    try {
+      DAYS.forEach(function (d) {
+        var raw = ($('slot-' + d[0]).value || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        var bad = raw.filter(function (x) { return !/^\d{2}:\d{2}-\d{2}:\d{2}$/.test(x); });
+        if (bad.length) throw new Error('Fascia non valida (' + d[1] + '): ' + bad[0] + ' — usa il formato 09:30-11:00');
+        slots[String(d[0])] = raw;
+      });
+    } catch (err) {
+      toast(err.message);
+      return;
+    }
+    var closed = ($('s-closed').value || '').split(',').map(function (x) { return x.trim(); })
+      .filter(function (x) { return x; })
+      .filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x); });
+
+    var cfg = {
+      service_active: $('s-active').checked,
+      base_fee: Number($('s-base').value),
+      per_km_fee: Number($('s-km').value),
+      min_fee: Number($('s-min').value),
+      max_km: Number($('s-max').value),
+      lead_days: Number($('s-lead').value),
+      horizon_days: Number($('s-horizon').value),
+      free_tiers: [
+        { min_repair: Number($('s-f1-amount').value), max_km: Number($('s-f1-km').value) },
+        { min_repair: Number($('s-f2-amount').value), max_km: Number($('s-f2-km').value) }
+      ],
+      slots: slots,
+      closed_dates: closed,
+      whatsapp: $('s-wa').value.trim(),
+      note_public: $('s-note').value.trim()
+    };
+
+    $('saveSettings').disabled = true;
+    api('pickup_admin_settings_save', { p_token: state.token, p_config: cfg }).then(function (s) {
+      state.settings = s;
+      fillSettings(s);
+      toast('Impostazioni salvate');
+    }).catch(function (e) {
+      if (!handleAuth(e)) toast('Errore: ' + e.message);
+    }).then(function () { $('saveSettings').disabled = false; });
+  });
+
+  /* ---------- avvio ---------- */
+  var saved = localStorage.getItem(TOKEN_KEY);
+  if (saved) {
+    state.token = saved;
+    showApp();
+    loadAll().then(function () {
+      api('pickup_admin_stats', { p_token: state.token }).catch(function (e) { handleAuth(e); });
+    });
+  } else {
+    showLogin('');
+  }
+})();
+</script>
+</body>
+</html>
