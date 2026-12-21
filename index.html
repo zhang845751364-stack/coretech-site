@@ -336,7 +336,35 @@
     background:radial-gradient(70% 60% at 50% 50%,rgba(3,10,24,.35) 0%,rgba(2,8,20,.72) 100%);
   }
 
-</style>
+
+  /* ---------- promo ritiro a domicilio ---------- */
+  .pickup-pill{position:absolute;left:14px;top:14px;z-index:7;display:flex;align-items:center;gap:9px;
+    padding:9px 15px 9px 11px;border-radius:999px;color:#fff;text-decoration:none;
+    background:linear-gradient(135deg,rgba(74,142,255,.96),rgba(26,84,186,.96));
+    border:1px solid rgba(180,215,255,.55);
+    box-shadow:0 calc(8px * var(--cz,1)) calc(24px * var(--cz,1)) rgba(4,14,34,.45),0 0 0 1px rgba(255,255,255,.07) inset;
+    backdrop-filter:blur(8px);transition:transform .2s,box-shadow .2s}
+  .pickup-pill:hover{transform:translateY(-1px);box-shadow:0 calc(12px * var(--cz,1)) calc(30px * var(--cz,1)) rgba(4,14,34,.55),0 0 calc(26px * var(--cz,1)) rgba(90,160,255,.42)}
+  .pickup-pill svg{width:calc(19px * var(--cz,1));height:calc(19px * var(--cz,1));fill:#fff;flex:0 0 auto}
+  .pickup-pill span{display:flex;flex-direction:column;gap:2px;text-align:left}
+  .pickup-pill b{font:700 calc(13px * var(--cz,1))/1.1 'DM Sans';letter-spacing:.1px}
+  .pickup-pill i{font-style:normal;font-weight:600;font-size:calc(10.5px * var(--cz,1));color:rgba(230,242,255,.88)}
+  @media(max-width:560px){
+    .pickup-pill{left:10px;top:10px;padding:8px 12px 8px 9px}
+    .pickup-pill i{display:none}
+  }
+
+  .pickup-band{display:flex;gap:16px;align-items:center;margin:22px 0 6px;padding:20px 22px;border-radius:16px;
+    border:1px solid #c9d6f8;background:linear-gradient(135deg,#eff5ff,#e6f0ff);text-decoration:none;color:inherit;flex-wrap:wrap;transition:border-color .2s,transform .2s}
+  .pickup-band:hover{border-color:#8fb4f0;transform:translateY(-1px)}
+  .pb-ico{width:52px;height:52px;border-radius:14px;background:#121315;display:grid;place-items:center;flex:0 0 52px}
+  .pb-ico svg{width:26px;height:26px;fill:#70a7ff}
+  .pb-txt{display:flex;flex-direction:column;gap:4px;flex:1 1 260px}
+  .pb-tag{font:700 10.5px 'DM Sans';letter-spacing:.09em;text-transform:uppercase;color:#2f6fd0}
+  .pb-txt b{font:600 21px/1.15 'Space Grotesk';letter-spacing:-.5px}
+  .pb-desc{font-size:13.5px;line-height:1.5;color:#4a5470}
+  .pb-go{font:700 13px 'DM Sans';color:#2f6fd0;white-space:nowrap}
+  @media(max-width:560px){.pickup-band{padding:16px}.pb-txt b{font-size:18px}.pb-go{width:100%}}</style>
 </head>
 <body data-mode="3d">
 <!-- Google Tag Manager (noscript) -->
@@ -351,6 +379,10 @@
     <div class="stage-wrap">
       <div class="stage" id="stage">
         <div class="globe" id="globe"></div>
+        <a class="pickup-pill" href="/ritiro-a-domicilio/" aria-label="Ritiro e riconsegna a domicilio, a partire da 5 euro">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v7h4.2l2.8 2.6V17h-2a2.4 2.4 0 0 1-4.8 0H8.7a2.4 2.4 0 0 1-4.8 0H2V9a2 2 0 0 1 2-2Zm2.7 10.6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm10.2 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>
+          <span><b>Ritiro a domicilio</b><i>da 5 € · Brescia e dintorni</i></span>
+        </a>
         <div class="stage-note">Trascina per ruotare · rotella o pizzico per ingrandire · tocca un riquadro per i dettagli</div>
         <button class="zoom-reset" id="zoomReset" hidden aria-label="Ripristina zoom">100%</button>
         <div class="home-legal"><a href="/privacy/">Privacy</a><i>·</i><a href="/cookie/">Cookie</a><i>·</i><a href="/termini/">Termini</a></div>
@@ -372,6 +404,17 @@
     <span class="eyebrow"><i></i>Navigazione classica</span>
     <h1>Che cosa<br><em>ti serve?</em></h1>
     <p class="lead">Le sezioni del sito, una sotto l'altra. Stessi contenuti della modalità 3D.</p>
+    <a class="pickup-band" href="/ritiro-a-domicilio/">
+      <span class="pb-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 7h11v7h4.2l2.8 2.6V17h-2a2.4 2.4 0 0 1-4.8 0H8.7a2.4 2.4 0 0 1-4.8 0H2V9a2 2 0 0 1 2-2Zm2.7 10.6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm10.2 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>
+      </span>
+      <span class="pb-txt">
+        <span class="pb-tag">Novità · servizio a domicilio</span>
+        <b>Ritiro e riconsegna a domicilio</b>
+        <span class="pb-desc">Veniamo a prendere il dispositivo, lo ripariamo e te lo riportiamo. Da 5 €, diagnosi gratuita, Brescia e dintorni.</span>
+      </span>
+      <span class="pb-go">Prenota il ritiro →</span>
+    </a>
     <div class="cards" id="classicCards"></div>
   </section>
 </main>
@@ -676,6 +719,8 @@ async function tkSearch(raw){
 const SECTIONS = [
   { name:'Servizi', tag:'Riparazioni', lead:'Quello che facciamo in laboratorio, senza giri di parole.',
     body: () => `
+      <a class="sh-opt" href="/ritiro-a-domicilio/">
+        <b>Ritiro a domicilio · da 5 €</b><span>Veniamo a prendere il dispositivo e te lo riportiamo riparato, su appuntamento.</span><i>Prenota il ritiro →</i></a>
       <a class="sh-opt" href="${WA('Ciao, vorrei assistenza per uno smartphone.')}" target="_blank" rel="noopener">
         <b>Riparazioni smartphone</b><span>Display, batteria, connettori, fotocamera, vetro posteriore.</span><i>Richiedi assistenza →</i></a>
       <a class="sh-opt" href="${WA('Ciao, vorrei informazioni per tablet o computer.')}" target="_blank" rel="noopener">
@@ -828,7 +873,7 @@ const SECTIONS = [
         <div class="sh-item"><div><b>+39 327 273 4276</b><span>Telefono e WhatsApp</span></div></div>
         <div class="sh-item"><div><b>coretechbrescia@gmail.com</b><span>Email · PEC: zhangchengming@pec.it</span></div></div>
       </div>
-      <p class="sh-note">Orari: lun–sab 09:30–12:30 · 14:00–19:00. Domenica chiuso.</p>` },
+      <p class="sh-note">Orari: lun–sab 09:30–12:30 · 14:30–19:00. Domenica chiuso.</p>` },
 
   { name:'Scrivici in chat', tag:'Preventivo', lead:'Modello e problema: ti rispondiamo con prezzo e tempi.',
     body: () => `
