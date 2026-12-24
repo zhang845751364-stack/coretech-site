@@ -894,7 +894,10 @@
         '<div class="redeem-kv">' +
           '<div><span>Vinto il</span><b>' + dt(w.wonAt) + '</b></div>' +
           '<div><span>Scadenza</span><b>' + dt(w.redeemExpiresAt) + '</b></div>' +
-          '<div><span>Cliente</span><b>' + esc(w.phone || w.maskedPhone || '—') + '</b></div>' +
+          '<div><span>Cliente</span><b>' + esc(w.customerName || '—') + '</b></div>' +
+          '<div><span>WhatsApp</span><b><span id="redeemPhone">' + esc(w.phone || '—') + '</span>' +
+            (w.phone ? ' <button class="btn btn-ghost btn-sm" id="revealPhone" type="button">Mostra numero</button>' : '') +
+          '</b></div>' +
           '<div><span>Scontrino</span><b>' + esc(w.ticketNo || '—') + '</b></div>' +
           (w.prize.couponValue ? '<div><span>Valore buono</span><b>' + euro(w.prize.couponValue) + '</b></div>' : '') +
           (w.prize.terms ? '<div><span>Condizioni</span><b style="font-family:inherit;font-weight:400">' + esc(w.prize.terms) + '</b></div>' : '') +
@@ -909,8 +912,33 @@
       if (btn) btn.addEventListener('click', function () { doRedeem(w, method, false); });
       var waBtn = $('#redeemWa');
       if (waBtn) waBtn.addEventListener('click', function () {
-        if (!waNumber(w.phone)) toast('Numero completo non disponibile: scegli il contatto dentro WhatsApp.', 'warn');
-        openWhatsApp(prizeWaText(w), w.phone);
+        var target = w.phoneFull || '';
+        if (!waNumber(target)) {
+          toast('Prima premi «Mostra numero»: serve il numero completo per aprire WhatsApp.', 'warn');
+          var rv0 = $('#revealPhone');
+          if (rv0) { rv0.focus(); rv0.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          return;
+        }
+        openWhatsApp(prizeWaText(w), target);
+      });
+      var revealBtn = $('#revealPhone');
+      if (revealBtn) revealBtn.addEventListener('click', function () {
+        revealBtn.disabled = true;
+        api('/api/admin/wins/' + encodeURIComponent(w.id) + '/reveal-phone', { method: 'POST', body: {} })
+          .then(function (r) {
+            w.phoneFull = r.phone;
+            var cell = $('#redeemPhone');
+            if (cell) cell.textContent = r.phone;
+            if (revealBtn.parentNode) revealBtn.parentNode.removeChild(revealBtn);
+            var note = document.createElement('div');
+            note.className = 'muted';
+            note.style.marginTop = '4px';
+            note.textContent = 'Accesso al numero registrato nel Registro.';
+            var holder = $('#redeemPhone');
+            if (holder && holder.parentNode) holder.parentNode.appendChild(note);
+            toast('Numero visibile: ora «Invia WhatsApp» apre la chat giusta.', 'ok');
+          })
+          .catch(function (e) { revealBtn.disabled = false; toast(e.message, 'err'); });
       });
       var printBtn = $('#redeemPrint');
       if (printBtn) printBtn.addEventListener('click', function () { printPrizeVoucher80(w); });
